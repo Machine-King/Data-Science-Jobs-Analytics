@@ -7,14 +7,15 @@ Este proyecto analiza datos de empleabilidad en Python, procesando y visualizand
 - `api_template.py`: Script orquestador para consumir la API de Jooble de forma concurrente y cargar datos en la base de datos (Supabase/PostgreSQL).
 - `dashboard_comparison.py`: Dashboard interactivo (punto de entrada principal) para visualizar y comparar tendencias del mercado laboral usando registros de la base de datos.
 - `modulos/`: Carpeta que concentra la lógica de la aplicación agrupada por contexto:
-  - `modulos/jooble_api/`: Módulos orientados a la interacción con la API de Jooble y el tratamiento de los textos y base de datos (`api_cliente.py`, `analisis.py`, `base_datos.py`, `configuracion.py`, `modelos.py`, `procesamiento_texto.py`, `ubicaciones.py`).
+  - `modulos/jooble_api/`: Módulos orientados a la interacción con la API de Jooble y el tratamiento de los textos y base de datos (`api_cliente.py`, `analisis.py`, `base_datos.py`, `configuracion.py`, `modelos.py`, `procesamiento_texto.py`, `progreso.py`, `ubicaciones.py`).
   - `modulos/dashboard/`: Módulos que actúan como componentes visuales acoplados a Streamlit (`charts.py`, `data_loader.py`, `insights.py`, `job_list.py`, `metrics.py`, `sidebar.py`, `styles.py`).
+- `tests/`: Pruebas de la carga de datos, sin red ni base de datos (`python -m unittest discover tests`).
 
 ## Automatización con GitHub Actions
 
 La descarga de datos está automatizada mediante el workflow [`.github/workflows/descarga_datos.yml`](.github/workflows/descarga_datos.yml), que se ejecuta **semanalmente (lunes a las 06:00 UTC)** y también puede lanzarse manualmente desde la pestaña **Actions → Descarga de datos Jooble → Run workflow**.
 
-El workflow instala las dependencias mínimas (`requirements-api.txt`), ejecuta `api_template.py` y vuelca las ofertas en la base de datos PostgreSQL. Si la API no devuelve ninguna oferta, el script termina con error sin tocar las tablas existentes.
+El workflow instala las dependencias mínimas (`requirements-api.txt`), ejecuta `api_template.py` y vuelca las ofertas en la base de datos PostgreSQL. Si la descarga no se completa, el script termina con error sin tocar las tablas existentes.
 
 Para que funcione, es necesario configurar dos secretos en el repositorio (**Settings → Secrets and variables → Actions**):
 
@@ -30,6 +31,8 @@ Como alternativa para ejecución local, el archivo `ejecutar_api.bat` permite pr
 ## Uso
 
 1. Ejecuta indirectamente mediante el bat, o directamente el script `api_template.py` para obtener datos desde la API de Jooble y volcarlos a la base de datos PostgreSQL.
+
+   El plan gratuito de Jooble permite [100 peticiones al día por key](https://jooblehelpcenter.freshdesk.com/en/support/solutions/articles/60001448238-rest-api-documentation). Si se agotan antes de terminar, la base de datos no se modifica y lo descargado se guarda durante 3 días en `carga_parcial.jsonl`. Vuelve a ejecutar el script cuando se reinicie la cuota (a medianoche UTC) y continuará donde se quedó. En GitHub Actions ese archivo no se conserva entre ejecuciones, así que allí la carga tiene que caber en un día.
 2. Levanta la visualización de los datos empleando comandos de Streamlit localmente:
    ```powershell
    streamlit run dashboard_comparison.py

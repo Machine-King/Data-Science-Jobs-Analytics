@@ -13,10 +13,22 @@ POSTGRES_CONN_STR = os.getenv("POSTGRES_CONN_STR")
 
 BATCH_SIZE = 1000  # Tamaño del batch para inserciones
 
+def _merge_by_jooble_id(jobs):
+    """
+    Junta las ofertas con el mismo jooble_id sumando sus tecnologías. Hace falta porque
+    PostgreSQL no permite que un DO UPDATE toque dos veces la misma fila.
+    """
+    merged = {}
+    for job in jobs:
+        first = merged.setdefault(job['jooble_id'], job)
+        first['technologies'] = list(dict.fromkeys(first['technologies'] + job['technologies']))
+    return list(merged.values())
+
 def insert_jobs_to_postgres(jobs):
     """
     Inserts a list of job dictionaries into the jobs_jooble and jobs_jooble_history tables in a PostgreSQL database.
     """
+    jobs = _merge_by_jooble_id(jobs)
     conn = None
     try:
         conn = psycopg2.connect(POSTGRES_CONN_STR)
@@ -53,12 +65,17 @@ def insert_jobs_to_postgres(jobs):
             page_size=BATCH_SIZE
         )
 
+        # Si la oferta ya estaba en el histórico, se le suman las tecnologías que falten
         execute_values(
             cur,
             '''
             INSERT INTO jobs_jooble_history (title, company, url, description, location, salary, created, source, job_type, jooble_id, technologies, inserted_at)
             VALUES %s
-            ON CONFLICT (jooble_id) DO NOTHING
+            ON CONFLICT (jooble_id) DO UPDATE
+            SET technologies = ARRAY(
+                SELECT DISTINCT unnest(jobs_jooble_history.technologies || EXCLUDED.technologies)
+            )
+            WHERE NOT jobs_jooble_history.technologies @> EXCLUDED.technologies
             ''',
             jobs_data,
             template='(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, NOW())',
@@ -67,7 +84,7 @@ def insert_jobs_to_postgres(jobs):
 
         conn.commit()
         cur.close()
-        logger.info(f"{len(jobs)} ofertas insertadas en jobs_jooble y jobs_jooble_history correctamente.")
+        logger.info(f"{len(jobs)} ofertas guardadas en jobs_jooble; jobs_jooble_history actualizada.")
     except Exception as e:
         logger.error(f"Error al insertar en PostgreSQL: {e}", exc_info=True)
         raise

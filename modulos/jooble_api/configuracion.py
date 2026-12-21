@@ -1,4 +1,6 @@
 import os
+from pathlib import Path
+
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -13,8 +15,13 @@ def _load_api_keys():
     return [single_key.strip()] if single_key and single_key.strip() else []
 
 JOOBLE_API_KEYS = _load_api_keys()
-MAX_PAGES = 50
+RESULTS_PER_PAGE = 100  # Por defecto Jooble devuelve 30, y también si se le piden demasiados (p. ej. 500)
+MAX_RESULTS = 1500  # Ofertas que se revisan por tecnología (antes eran 50 páginas de 30)
+REQUEST_TIMEOUT = 30  # Segundos
+MAX_ATTEMPTS = 3  # Intentos por página ante fallos de red o del servidor
 DAYS_FILTER = 7
 API_DELAY = 0.025
 MIN_COMBO_OCCURRENCES = 5
 MAX_WORKERS = 3
+PROGRESS_FILE = Path(__file__).resolve().parents[2] / 'carga_parcial.jsonl'
+PROGRESS_MAX_DAYS = 3  # Días durante los que se puede continuar una carga cortada
