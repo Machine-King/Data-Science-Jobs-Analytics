@@ -10,7 +10,7 @@ Este proyecto analiza datos de empleabilidad en Python, procesando y visualizand
 - `modulos/`: Carpeta que concentra la lógica de la aplicación agrupada por contexto:
   - `modulos/jooble_api/`: Módulos orientados a la interacción con la API de Jooble y el tratamiento de los textos y base de datos (`api_cliente.py`, `analisis.py`, `base_datos.py`, `configuracion.py`, `modelos.py`, `procesamiento_texto.py`, `progreso.py`, `ubicaciones.py`, `vocabulario.py`).
   - `modulos/dashboard/`: Módulos que actúan como componentes visuales acoplados a Streamlit (`charts.py`, `data_loader.py`, `insights.py`, `job_list.py`, `metrics.py`, `sidebar.py`, `styles.py`).
-- `tests/`: Pruebas de la carga, la detección de tecnologías y el buscador, sin red ni base de datos (`python -m unittest discover tests`).
+- `tests/`: Pruebas de la carga, la detección de tecnologías, el buscador y las gráficas, sin red ni base de datos (`python -m unittest discover tests`).
 
 ## Detección de tecnologías
 

@@ -5,7 +5,7 @@ import streamlit as st
 from collections import Counter
 
 from modulos.dashboard.styles import inject_css, render_header
-from modulos.dashboard.data_loader import load_jooble_data
+from modulos.dashboard.data_loader import load_jooble_data, load_technology_options
 from modulos.dashboard.sidebar import render_sidebar
 from modulos.dashboard.metrics import render_metrics
 from modulos.dashboard.charts import resolve_chart_data, render_chart_tabs
@@ -25,23 +25,19 @@ if data is None: st.stop()
 # --- Componentes del UI ---
 render_header(data['metadata'])
 
-selected_techs, charts_search_text = render_sidebar(
-    data, data['all_technologies'], data['tech_counter'], data['unified_jobs']
-)
+tech_filter, charts_search_text = render_sidebar(data, load_technology_options(data['all_technologies']))
 
 render_metrics(data, data['unified_jobs'], data['multi_tech_jobs'], data['jobs_with_salary'])
 
-chart_data_counts, chart_data_source = resolve_chart_data(
-    selected_techs, data['tech_counter'], data['jobs_for_charts'], charts_search_text
-)
+chart_data_counts, chart_data_source = resolve_chart_data(tech_filter, data['unified_jobs'], charts_search_text)
 render_chart_tabs(chart_data_counts, chart_data_source)
 
 filters = render_job_filters(data['unified_jobs'], data['all_technologies'])
 filtered_jobs = apply_filters(data['unified_jobs'], filters)
 
 render_filter_stats(filtered_jobs, data['unified_jobs'], filters)
-render_location_stats(filtered_jobs, filters['selected_province'])
-render_job_cards(filtered_jobs, selected_techs)
+render_location_stats(filtered_jobs, filters['selected_region'])
+render_job_cards(filtered_jobs, tech_filter(data['tech_counter']))
 
 render_insights(data['unified_jobs'])
 render_footer(data['metadata'])

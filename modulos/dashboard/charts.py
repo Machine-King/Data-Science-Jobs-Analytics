@@ -7,26 +7,22 @@ import plotly.express as px
 import plotly.graph_objects as go
 from collections import Counter
 
-from modulos.dashboard.data_loader import load_jooble_data, texto_buscable
+from modulos.dashboard.data_loader import filtrar_por_texto, load_jooble_data
 
 
-def resolve_chart_data(selected_techs, tech_counter, jobs_for_charts, charts_search_text):
+def resolve_chart_data(tech_filter, current_jobs, charts_search_text):
     """
     Determina los datos de las gráficas según la fuente seleccionada (actual vs histórico).
     
     Parameters:
-        selected_techs (list): Tecnologías seleccionadas por el usuario.
-        tech_counter (Counter): Conteos globales de tecnologías.
-        jobs_for_charts (list): Trabajos filtrados para gráficas.
+        tech_filter (callable): Filtro de tecnologías del sidebar, que se aplica a los conteos.
+        current_jobs (list): Lista de trabajos actuales.
         charts_search_text (str): Texto de búsqueda para filtrar gráficas.
         
     Returns:
         tuple: (chart_data_counts, chart_data_source)
     """
     st.header("Visualizaciones")
-
-    chart_data_counts = {}
-    chart_data_source = ""
 
     chart_data_toggle = st.radio(
         "Selecciona fuente de datos para las graficas:",
@@ -36,67 +32,39 @@ def resolve_chart_data(selected_techs, tech_counter, jobs_for_charts, charts_sea
         horizontal=True
     )
 
-    filtered_tech_counts = {tech: tech_counter.get(tech, 0) for tech in selected_techs} if selected_techs else dict(tech_counter)
-
-    if chart_data_toggle == "Historico (A partir del 07/09/2025)":
-        chart_data_counts, chart_data_source = _resolve_historical_data(selected_techs)
+    historical = chart_data_toggle == "Historico (A partir del 07/09/2025)"
+    if historical:
+        st.info("""
+        **Historico**: Muestra el total de ofertas historicas almacenadas para cada tecnologia.
+        Representa la demanda acumulada a lo largo del tiempo.
+        """)
+        jobs = load_jooble_data('jobs_jooble_history')['unified_jobs']
     else:
-        chart_data_counts, chart_data_source = _resolve_current_data(
-            selected_techs, filtered_tech_counts, jobs_for_charts, charts_search_text
-        )
+        st.info("""
+        **Datos Actuales**: Muestra solo las ofertas actuales almacenadas.
+        """)
+        jobs = current_jobs
 
-    return chart_data_counts, chart_data_source
+    # Las dos fuentes pasan por los mismos filtros
+    jobs = filtrar_por_texto([job for job in jobs if len(job['technologies']) > 4], charts_search_text)
+    chart_data_counts = tech_filter(Counter(tech for job in jobs for tech in job['technologies']))
 
+    if historical:
+        _render_weekly_evolution(jobs, chart_data_counts)
 
-def _resolve_historical_data(selected_techs):
-    """Carga y procesa datos históricos para las gráficas."""
-    st.info("""
-    **Historico**: Muestra el total de ofertas historicas almacenadas para cada tecnologia.
-    Representa la demanda acumulada a lo largo del tiempo.
-    """)
-
-    data_hist = load_jooble_data('jobs_jooble_history')
-    jobs_for_charts_hist = [job for job in data_hist['unified_jobs'] if len(job.get('technologies', [])) > 4]
-    tech_counter_hist = Counter(tech for job in jobs_for_charts_hist for tech in job.get('technologies', []))
-
-    chart_data_counts = {tech: tech_counter_hist.get(tech, 0) for tech in selected_techs} if selected_techs else dict(tech_counter_hist)
-
-    # Gráfica de evolución semanal
-    _render_weekly_evolution(jobs_for_charts_hist, tech_counter_hist)
-
-    return chart_data_counts, "Histórico (Solo ofertas con más de 4 tecnologías)"
-
-
-def _resolve_current_data(selected_techs, filtered_tech_counts, jobs_for_charts, charts_search_text):
-    """Procesa datos actuales para las gráficas."""
-    st.info("""
-    **Datos Actuales**: Muestra solo las ofertas actuales almacenadas.
-    """)
-
-    chart_data_counts = filtered_tech_counts.copy()
-
-    if charts_search_text:
-        search_terms = [term.strip().lower() for term in charts_search_text.split(',')]
-        matching_jobs = [
-            job for job in jobs_for_charts
-            if any(term in texto_buscable(job) for term in search_terms)
-        ]
-        
-        search_filtered = Counter(tech for job in matching_jobs for tech in job.get('technologies', []) if tech in filtered_tech_counts)
-        chart_data_counts = dict(search_filtered)
-        
+    chart_data_source = "Histórico" if historical else "ofertas actuales"
+    chart_data_source += " (solo ofertas con más de 4 tecnologías"
+    if charts_search_text.strip(' ,'):
         truncated = f"{charts_search_text[:20]}..." if len(charts_search_text) > 20 else charts_search_text
-        chart_data_source = f"ofertas actuales (filtradas por '{truncated}')"
-    else:
-        chart_data_source = "ofertas actuales (solo ofertas con más de 4 tecnologías)"
+        chart_data_source += f", filtradas por '{truncated}'"
 
-    return chart_data_counts, chart_data_source
+    return chart_data_counts, chart_data_source + ")"
 
 
-def _render_weekly_evolution(jobs_for_charts_hist, tech_counter_hist):
+def _render_weekly_evolution(jobs_for_charts_hist, tech_counts_hist):
     """Renderiza la gráfica de evolución semanal de las top 10 tecnologías."""
     st.subheader("Evolucion semanal de las Top 10 tecnologias")
-    top_10_hist = [tech for tech, _ in tech_counter_hist.most_common(10)]
+    top_10_hist = [tech for tech, _ in Counter(tech_counts_hist).most_common(10)]
     df_hist = pd.DataFrame(jobs_for_charts_hist)
 
     if not df_hist.empty and 'created' in df_hist.columns:
@@ -138,6 +106,8 @@ def _render_weekly_evolution(jobs_for_charts_hist, tech_counter_hist):
                 legend_title="Tecnología", height=500
             )
             st.plotly_chart(fig_line, width='stretch')
+    else:
+        st.warning("No hay datos para mostrar en la gráfica semanal.")
 
 
 def render_chart_tabs(chart_data_counts, chart_data_source):
@@ -185,7 +155,7 @@ def _render_ranking_tab(chart_data_counts, chart_data_source):
         fig_bar.update_traces(texttemplate='%{text}', textposition='outside')
         st.plotly_chart(fig_bar, width='stretch')
     else:
-        st.warning("No hay tecnologías seleccionadas para mostrar.")
+        st.warning("No hay datos de tecnologias disponibles para mostrar.")
 
 
 def _render_table_tab(chart_data_counts, chart_data_source):

@@ -177,8 +177,6 @@ CUSTOM_CSS = """
         border-right: 1px solid var(--border-light) !important;
     }
     [data-testid="stSidebar"] [data-testid="stMetric"] {
-        background: #fef2f2;
-        border: 1px solid rgba(220, 38, 38, 0.15);
         padding: 0.8rem;
         border-radius: 10px;
     }
@@ -301,7 +299,7 @@ def render_header(metadata):
         metadata (dict): Diccionario con metadatos del análisis.
     """
     st.warning("""
-    **⚠️ Aviso importante:** Debido a limitaciones de la API de Jooble, hay trabajos en los que no se han extraido correctamente todas las tecnologias. Por ello, para las graficas solo se tendran en cuenta las ofertas que tengan mas de 4 tecnologias detectadas. Todos los empleos encontrados estaran disponibles en el buscador, pero por defecto se mostraran solo aquellos con mas de 4 tecnologias.
+    **⚠️ Aviso importante:** Debido a limitaciones de la API de Jooble, hay trabajos en los que no se han extraido correctamente todas las tecnologias. Por ello, para las graficas solo se tendran en cuenta las ofertas que tengan mas de 4 tecnologias detectadas. Todos los empleos encontrados estaran disponibles en el buscador, pero por defecto se mostraran solo aquellos con 4 o mas tecnologias.
     """)
 
     st.markdown('<div style="display: flex; align-items: center; justify-content: center; gap: 10px;"><span class="main-icon">📊</span><h1 class="main-header" style="margin-bottom:0px;">Data Science Jobs Analytics - Jooble</h1></div>', unsafe_allow_html=True)

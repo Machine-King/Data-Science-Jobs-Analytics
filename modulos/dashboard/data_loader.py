@@ -1,15 +1,21 @@
 """
 Funciones de carga de datos desde PostgreSQL y utilidades de ubicación.
 """
+import logging
 import os
 import re
 
 import pandas as pd
 import streamlit as st
 from dotenv import load_dotenv
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, text
+from sqlalchemy.exc import SQLAlchemyError
+
+from modulos.jooble_api.ubicaciones import COMUNIDADES_AUTONOMAS
 
 load_dotenv()
+
+logger = logging.getLogger(__name__)
 
 _POSTGRES_CONN_STR = os.getenv("POSTGRES_CONN_STR")
 
@@ -18,45 +24,30 @@ POSTGRES_CONN_STR = _POSTGRES_CONN_STR  # Exponer para uso directo con psycopg2 
 _SQLALCHEMY_URL = _POSTGRES_CONN_STR.replace("postgresql://", "postgresql+psycopg2://") if _POSTGRES_CONN_STR else None
 
 
-def split_city_province(loc):
+# Comunidad autónoma de cada ciudad, provincia o variante del nombre ('Principado de Asturias')
+_REGIONS = {
+    name.lower(): region
+    for region, places in COMUNIDADES_AUTONOMAS.items()
+    for name in [region, *places['alternativas'], *places['ciudades'], *places['provincias'],
+                 *(f"Provincia de {province}" for province in places['provincias'])]
+}
+
+
+def separar_ubicacion(loc):
     """
-    Separa una ubicación en ciudad y provincia/comunidad.
+    Separa una ubicación en ciudad y comunidad autónoma. Jooble pone tras la coma unas veces la
+    comunidad ('Barcelona, Cataluña') y otras la provincia ('Martorell, Barcelona').
     
     Parameters:
         loc (str): String con la ubicación.
         
     Returns:
-        tuple: (ciudad, provincia)
+        tuple: (ciudad, comunidad). La ciudad es None si no se indica, y la comunidad es la propia
+            ubicación si no es de ninguna ('España', 'Teletrabajo').
     """
-    if isinstance(loc, str) and ',' in loc:
-        parts = [x.strip() for x in loc.split(',')]
-        if len(parts) >= 2:
-            return parts[0], parts[1]
-    if isinstance(loc, str) and loc in [
-        'Andalucía', 'Aragón', 'Asturias', 'Islas Baleares', 'Canarias', 'Cantabria',
-        'Castilla y León', 'Castilla-La Mancha', 'Cataluña', 'Comunidad Valenciana',
-        'Extremadura', 'Galicia', 'Madrid', 'Murcia', 'Navarra', 'País Vasco',
-        'La Rioja', 'Ceuta', 'Melilla']:
-        return 'Ciudad no especificada', loc
-    return None, loc
-
-
-def extraer_provincia(loc):
-    """
-    Extrae la provincia/comunidad de una ubicación.
-    Si hay coma, la segunda parte es la provincia.
-    
-    Parameters:
-        loc (str): String con la ubicación.
-        
-    Returns:
-        str: Provincia o la ubicación original si no tiene coma.
-    """
-    if isinstance(loc, str) and ',' in loc:
-        parts = [x.strip() for x in loc.split(',')]
-        if len(parts) >= 2:
-            return parts[1]
-    return loc
+    city, _, place = loc.rpartition(',')
+    place = place.strip()
+    return city.strip() or None, _REGIONS.get(place.lower(), place)
 
 
 def texto_buscable(job):
@@ -72,6 +63,26 @@ def texto_buscable(job):
     return re.sub(r'</?b>', '', f"{job.get('title', '')} {job.get('description', '')}").lower()
 
 
+def filtrar_por_texto(jobs, search_text):
+    """
+    Busca en los títulos y descripciones de las ofertas.
+    
+    Parameters:
+        jobs (list): Lista de trabajos.
+        search_text (str): Términos separados por comas. Basta con que aparezca uno.
+        
+    Returns:
+        list: Trabajos que contienen algún término, o todos si no se busca ninguno.
+    """
+    terms = [term.strip().lower() for term in search_text.split(',') if term.strip()]
+
+    def match(job):
+        text = texto_buscable(job)
+        return any(term in text for term in terms)
+
+    return [job for job in jobs if match(job)] if terms else jobs
+
+
 def load_jooble_data_postgres(table='jobs_jooble'):
     """
     Carga datos desde jobs_jooble (actual) o jobs_jooble_history (histórico).
@@ -80,7 +91,7 @@ def load_jooble_data_postgres(table='jobs_jooble'):
         table (str): Nombre de la tabla PostgreSQL.
         
     Returns:
-        dict: Diccionario con technology_counts, unified_jobs y metadata.
+        dict: Diccionario con tech_counter, unified_jobs y metadata.
     """
     engine = create_engine(_SQLALCHEMY_URL)
     with engine.connect() as conn:
@@ -91,10 +102,9 @@ def load_jooble_data_postgres(table='jobs_jooble'):
     
     from collections import Counter
     tech_counter = Counter(t for j in unified_jobs for t in j.get('technologies', []))
-    technology_counts = dict(tech_counter)
 
     total_jobs_raw = len(jobs_df)
-    total_technologies = len(technology_counts)
+    total_technologies = len(tech_counter)
     
     unique_companies = jobs_df['company'].replace('N/A', pd.NA).dropna().nunique() if 'company' in jobs_df else 0
     unique_locations = jobs_df['location'].replace('N/A', pd.NA).dropna().nunique() if 'location' in jobs_df else 0
@@ -109,16 +119,13 @@ def load_jooble_data_postgres(table='jobs_jooble'):
     all_technologies = sorted(list(tech_counter.keys()))
     jobs_with_salary_list = [j for j in unified_jobs if j.get('salary') and j.get('salary') != 'N/A']
     multi_tech_jobs = [j for j in unified_jobs if len(j.get('technologies', [])) > 1]
-    jobs_for_charts = [j for j in unified_jobs if len(j.get('technologies', [])) >= 4]
 
     return {
-        'technology_counts': technology_counts,
         'tech_counter': tech_counter,
         'all_technologies': all_technologies,
         'unified_jobs': unified_jobs,
         'jobs_with_salary': jobs_with_salary_list,
         'multi_tech_jobs': multi_tech_jobs,
-        'jobs_for_charts': jobs_for_charts,
         'metadata': {
             'analysis_date': max_job_date,
             'week_range': "Últimos 7 días" if table == 'jobs_jooble' else "Histórico",
@@ -135,7 +142,52 @@ def load_jooble_data_postgres(table='jobs_jooble'):
     }
 
 
-@st.cache_data(ttl=604800)
-def load_jooble_data(table='jobs_jooble'):
-    """Carga datos con caché de 7 días."""
+_last_versions = {}  # Si la base de datos no responde, se siguen mostrando los últimos datos
+
+
+@st.cache_data(ttl=300, show_spinner=False)
+def _table_version(table):
+    """
+    Devuelve un valor que cambia cada vez que se escribe en la tabla: las filas insertadas,
+    modificadas y borradas que cuenta PostgreSQL. Así se sabe si hay datos nuevos sin leerla.
+    """
+    engine = create_engine(_SQLALCHEMY_URL, connect_args={'connect_timeout': 10})
+    try:
+        with engine.connect() as conn:
+            _last_versions[table] = tuple(conn.execute(
+                text("SELECT n_tup_ins, n_tup_upd, n_tup_del FROM pg_stat_user_tables "
+                     "WHERE relid = to_regclass(:table)"),
+                {'table': table}
+            ).one())
+    except SQLAlchemyError as e:
+        logger.warning(f"No se pudo comprobar si {table} ha cambiado: {e}")
+    finally:
+        engine.dispose()
+    return _last_versions.get(table)
+
+
+@st.cache_data(ttl=604800, max_entries=2)  # Una entrada por tabla: la actual y el histórico
+def _load_table(table, version):
+    """Lee la tabla y la guarda en caché 7 días, o hasta que cambie su versión."""
     return load_jooble_data_postgres(table)
+
+
+def load_jooble_data(table='jobs_jooble'):
+    """Carga datos con caché. Cada 5 minutos comprueba si la tabla ha cambiado y, si es así, la vuelve a leer."""
+    return _load_table(table, _table_version(table))
+
+
+@st.cache_data(ttl=604800, max_entries=1, show_spinner=False)
+def _load_historical_technologies(version):
+    """Lee los nombres de las tecnologías del histórico, que es mucho más rápido que leer sus ofertas."""
+    engine = create_engine(_SQLALCHEMY_URL)
+    with engine.connect() as conn:
+        technologies = conn.execute(text("SELECT DISTINCT unnest(technologies) FROM jobs_jooble_history")).scalars().all()
+    engine.dispose()
+    return technologies
+
+
+def load_technology_options(current_technologies):
+    """Tecnologías que se pueden elegir para las gráficas: las actuales y las que solo están en el histórico."""
+    historical = _load_historical_technologies(_table_version('jobs_jooble_history'))
+    return sorted({*current_technologies, *historical})

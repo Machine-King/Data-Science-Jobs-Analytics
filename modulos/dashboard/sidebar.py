@@ -4,18 +4,17 @@ Sidebar: filtros de tecnologías y estadísticas del dataset.
 import streamlit as st
 
 
-def render_sidebar(data, all_technologies, tech_counter, all_jobs_unified):
+def render_sidebar(data, technology_options):
     """
     Renderiza el sidebar con filtros y estadísticas.
     
     Parameters:
         data (dict): Datos cargados del dashboard.
-        all_technologies (list): Lista de tecnologías disponibles.
-        tech_counter (Counter): Conteos de tecnologías.
-        all_jobs_unified (list): Lista de todos los trabajos.
+        technology_options (list): Tecnologías que se pueden elegir, actuales e históricas.
         
     Returns:
-        tuple: (selected_techs, charts_search_text)
+        tuple: (tech_filter, charts_search_text). tech_filter es la función que, a partir de un Counter
+            de tecnologías, devuelve los conteos de las que hay que mostrar.
     """
     st.sidebar.header("Filtros y Configuracion")
 
@@ -30,19 +29,19 @@ def render_sidebar(data, all_technologies, tech_counter, all_jobs_unified):
 
     if filter_type == "Seleccionar especificas":
         selected_techs = st.sidebar.multiselect(
-            "Tecnologías a mostrar:", all_technologies,
-            default=all_technologies[:15],
+            "Tecnologías a mostrar:", technology_options,
+            default=data['all_technologies'][:15],
             help="Solo las tecnologias seleccionadas apareceran en graficas y analisis."
         )
+        tech_filter = lambda counts: {tech: counts[tech] for tech in selected_techs or counts}
     elif filter_type == "Excluir especificas":
-        excluded_techs = st.sidebar.multiselect("Tecnologías a excluir:", all_technologies)
-        selected_techs = [tech for tech in all_technologies if tech not in excluded_techs]
+        excluded_techs = st.sidebar.multiselect("Tecnologías a excluir:", technology_options)
+        tech_filter = lambda counts: {tech: count for tech, count in counts.items() if tech not in excluded_techs}
     elif filter_type == "Top N tecnologias":
-        top_n = st.sidebar.slider("Mostrar top N tecnologías:", 5, len(all_technologies), min(20, len(all_technologies)))
-        sorted_all_techs = sorted(data['technology_counts'].items(), key=lambda x: x[1], reverse=True)
-        selected_techs = [tech for tech, _ in sorted_all_techs[:top_n]]
+        top_n = st.sidebar.slider("Mostrar top N tecnologías:", 5, len(technology_options), min(20, len(technology_options)))
+        tech_filter = lambda counts: dict(counts.most_common(top_n))
     else:
-        selected_techs = all_technologies
+        tech_filter = dict
 
     # --- Filtros Adicionales ---
     st.sidebar.subheader("Filtros Adicionales")
@@ -54,9 +53,9 @@ def render_sidebar(data, all_technologies, tech_counter, all_jobs_unified):
     )
 
     # --- Estadísticas del Dataset ---
-    _render_sidebar_stats(data, all_technologies, all_jobs_unified)
+    _render_sidebar_stats(data, data['all_technologies'], data['unified_jobs'])
 
-    return selected_techs, charts_search_text
+    return tech_filter, charts_search_text
 
 
 def _render_sidebar_stats(data, all_technologies, all_jobs_unified):
@@ -69,7 +68,7 @@ def _render_sidebar_stats(data, all_technologies, all_jobs_unified):
     st.sidebar.metric("Total Ofertas Únicas", len(all_jobs_unified))
     st.sidebar.metric("Tecnologías Disponibles", len(all_technologies))
 
-    st.sidebar.metric("Provincias", data['metadata'].get('unique_locations', 0))
+    st.sidebar.metric("Ubicaciones", data['metadata'].get('unique_locations', 0))
 
     if 'limpieza_stats' in data['metadata']:
         location_counts = Counter(job['location'] for job in all_jobs_unified if job.get('location', 'N/A') != 'N/A')

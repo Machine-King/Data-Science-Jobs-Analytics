@@ -1,10 +1,16 @@
 """
 Listado de ofertas de trabajo: filtros, aplicación de filtros, paginación y distribución geográfica.
 """
-import re
+from collections import Counter
+
 import streamlit as st
 
-from modulos.dashboard.data_loader import extraer_provincia, split_city_province, texto_buscable
+from modulos.dashboard.data_loader import filtrar_por_texto, separar_ubicacion
+
+
+def _clear_filters():
+    """Cambia las claves de los filtros para que Streamlit los cree de nuevo, con su valor inicial."""
+    st.session_state.filters_version += 1
 
 
 def render_job_filters(all_jobs_unified, all_technologies):
@@ -21,28 +27,32 @@ def render_job_filters(all_jobs_unified, all_technologies):
     st.header("Ofertas de Trabajo Encontradas")
     st.subheader("Filtros de Busqueda")
 
+    version = st.session_state.setdefault('filters_version', 0)
+
     col_tech1, col_tech2 = st.columns(2)
     with col_tech1:
         job_tech_filter = st.multiselect(
             "Filtrar ofertas por tecnologías específicas:",
             all_technologies,
+            key=f"techs_{version}",
             help="Mostrar solo ofertas que mencionen estas tecnologías específicas."
         )
     with col_tech2:
         tech_match_type = st.radio(
             "Tipo de coincidencia:",
             ["Cualquiera (OR)", "Todas (AND)"],
+            key=f"match_type_{version}",
             help="'Cualquiera': al menos una tecnología. 'Todas': todas las tecnologías seleccionadas."
         )
 
     search_text = st.text_input(
         "Buscar en titulos y descripciones:",
         placeholder="Ej: machine learning, senior, remote...",
+        key=f"search_{version}",
         help="Busca texto específico en títulos y descripciones de ofertas."
     )
 
-    if st.button("Limpiar todos los filtros", help="Elimina todos los filtros aplicados"):
-        st.rerun()
+    st.button("Limpiar todos los filtros", on_click=_clear_filters, help="Elimina todos los filtros aplicados")
 
     # Filtros avanzados en 4 columnas
     col1, col2, col3, col4 = st.columns(4)
@@ -50,39 +60,37 @@ def render_job_filters(all_jobs_unified, all_technologies):
     with col1:
         companies = sorted(list(set(job['company'] for job in all_jobs_unified if job['company'] != 'N/A')))
         st.markdown("**Filtrar por empresa:**")
-        selected_company = st.selectbox("Empresa:", ["Todas"] + companies, help="Filtra por empresa")
+        selected_company = st.selectbox("Empresa:", ["Todas"] + companies, key=f"company_{version}",
+                                        help="Filtra por empresa")
 
     with col2:
         st.markdown("**Filtrar por número de tecnologías:**")
         max_techs = max(len(job['technologies']) for job in all_jobs_unified) if all_jobs_unified else 1
-        min_techs = st.slider("Mínimo número de tecnologías:", 1, max_techs, 4,
+        min_techs = st.slider("Mínimo número de tecnologías:", 1, max_techs, 4, key=f"min_techs_{version}",
                               help="Muestra solo ofertas con al menos N tecnologías")
 
     with col3:
         st.markdown("**Filtrar por ubicación:**")
-        provinces = sorted(list(set(
-            extraer_provincia(job['location']) for job in all_jobs_unified if job['location'] != 'N/A'
-        )))
-        selected_province = st.selectbox("Provincia/Comunidad:", ["Todas"] + provinces,
-                                         help="Selecciona la provincia o comunidad autónoma")
+        locations = {separar_ubicacion(job['location']) for job in all_jobs_unified if job['location'] != 'N/A'}
+        regions = sorted({region for _, region in locations})
+        selected_region = st.selectbox("Comunidad autónoma:", ["Todas"] + regions, key=f"region_{version}",
+                                       help="Incluye todas sus provincias. Después puedes elegir una ciudad")
 
         selected_city = "Todas las ciudades"
-        if selected_province != "Todas":
-            cities = [split_city_province(j.get('location_original', j.get('location', '')))[0] 
-                      for j in all_jobs_unified if extraer_provincia(j.get('location', '')) == selected_province]
-            unique_cities = sorted(list(set(c for c in cities if c and c != "Ciudad no especificada")))
-            if unique_cities:
+        if selected_region != "Todas":
+            cities = sorted(city for city, region in locations if city and region == selected_region)
+            if cities:
                 selected_city = st.selectbox(
-                    "Ciudad específica:", ["Todas las ciudades"] + unique_cities,
-                    help=f"Ciudades disponibles en {selected_province}"
+                    "Ciudad específica:", ["Todas las ciudades"] + cities,
+                    help=f"Ciudades disponibles en {selected_region}"
                 )
             else:
-                st.info(f"No hay ciudades específicas disponibles para {selected_province}")
+                st.info(f"No hay ciudades específicas disponibles para {selected_region}")
 
     with col4:
         st.markdown("**Filtrar por salario:**")
         salary_option = st.selectbox("Salario:", ["Todos", "Con salario especificado", "Sin salario"],
-                                     help="Filtra por información salarial")
+                                     key=f"salary_{version}", help="Filtra por información salarial")
 
     return {
         'job_tech_filter': job_tech_filter,
@@ -90,7 +98,7 @@ def render_job_filters(all_jobs_unified, all_technologies):
         'search_text': search_text,
         'selected_company': selected_company,
         'min_techs': min_techs,
-        'selected_province': selected_province,
+        'selected_region': selected_region,
         'selected_city': selected_city,
         'salary_option': salary_option,
     }
@@ -114,30 +122,22 @@ def apply_filters(all_jobs_unified, filters):
             if filters['tech_match_type'] == "Todas (AND)" and not all(t in techs for t in f_tech): return False
             if filters['tech_match_type'] == "Cualquiera (OR)" and not any(t in techs for t in f_tech): return False
         
-        if filters['search_text']:
-            terms = [t.strip().lower() for t in filters['search_text'].split(',') if t.strip()]
-            searchable = texto_buscable(j)
-            if not any(term in searchable for term in terms): return False
-
         if filters['selected_company'] != "Todas" and j.get('company') != filters['selected_company']: return False
         
-        if filters['selected_province'] != "Todas":
-            if extraer_provincia(j.get('location', '')) != filters['selected_province']: return False
-            if filters['selected_city'] != "Todas las ciudades":
-                loc_orig = j.get('location_original', j.get('location', ''))
-                orig_city = loc_orig.split(',')[0].strip() if ',' in loc_orig else loc_orig
-                if orig_city != filters['selected_city']: return False
+        if filters['selected_region'] != "Todas":
+            city, region = separar_ubicacion(j['location'])
+            if region != filters['selected_region']: return False
+            if filters['selected_city'] not in ["Todas las ciudades", city]: return False
 
         if len(techs) < filters['min_techs']: return False
 
-        salary = j.get('salary')
-        has_salary = bool(salary) and salary not in ['N/A', ''] and (salary.replace('.', '').replace(',','').isdigit() if isinstance(salary, str) else True)
+        has_salary = j.get('salary') not in [None, 'N/A', '']  # Es un texto: '44000 €/año'
         if filters['salary_option'] == "Con salario especificado" and not has_salary: return False
         if filters['salary_option'] == "Sin salario" and has_salary: return False
         
         return True
 
-    return [j for j in all_jobs_unified if match(j)]
+    return [j for j in filtrar_por_texto(all_jobs_unified, filters['search_text']) if match(j)]
 
 
 def render_filter_stats(filtered_jobs, all_jobs_unified, filters):
@@ -158,10 +158,14 @@ def render_filter_stats(filtered_jobs, all_jobs_unified, filters):
 
     # Resumen de filtros activos
     active = []
+    if filters['job_tech_filter']:
+        active.append(f"Tecnologías: {', '.join(filters['job_tech_filter'])}")
+    if filters['search_text'].strip(' ,'):
+        active.append(f"Texto: {filters['search_text']}")
     if filters['selected_company'] != "Todas":
         active.append(f"Empresa: {filters['selected_company']}")
-    if filters['selected_province'] != "Todas":
-        loc_text = filters['selected_province']
+    if filters['selected_region'] != "Todas":
+        loc_text = filters['selected_region']
         if filters['selected_city'] != "Todas las ciudades":
             loc_text += f" > {filters['selected_city']}"
         active.append(f"Ubicación: {loc_text}")
@@ -176,50 +180,33 @@ def render_filter_stats(filtered_jobs, all_jobs_unified, filters):
         st.info("**Sin filtros aplicados** - Mostrando todas las ofertas")
 
 
-def render_location_stats(filtered_jobs, selected_province):
+def render_location_stats(filtered_jobs, selected_region):
     """Renderiza la distribución por ubicaciones."""
     if not filtered_jobs:
         return
 
     st.subheader("Distribucion por Ubicaciones")
 
-    from collections import Counter
-    location_counts = Counter()
-    city_counts = {}
-
-    for job in filtered_jobs:
-        _, province = split_city_province(job.get('location', 'N/A'))
-        province = province or job.get('location', 'N/A')
-        location_counts[province] += 1
-
-        original_city, _ = split_city_province(job.get('location_original', ''))
-        if original_city and original_city != province:
-            if province not in city_counts:
-                city_counts[province] = Counter()
-            city_counts[province][original_city] += 1
+    locations = [separar_ubicacion(job['location']) for job in filtered_jobs]
+    region_counts = Counter(region for _, region in locations)
 
     col1, col2 = st.columns(2)
     with col1:
-        st.markdown("**Por Provincia/Comunidad (Top 5):**")
-        for province, count in location_counts.most_common(5):
-            st.write(f"• **{province}**: {count} ofertas ({(count/len(filtered_jobs))*100:.1f}%)")
+        st.markdown("**Por Comunidad (Top 5):**")
+        for region, count in region_counts.most_common(5):
+            st.write(f"• **{region}**: {count} ofertas ({(count/len(filtered_jobs))*100:.1f}%)")
 
     with col2:
-        if city_counts and selected_province != "Todas":
-            st.markdown(f"**Ciudades en {selected_province}:**")
-            province_total = max(1, location_counts.get(selected_province, 1))
-            count_total = sum(city_counts[selected_province].values())
-            
-            for city, count in city_counts[selected_province].most_common():
-                st.write(f"• **{city}**: {count} ofertas ({(count/province_total)*100:.1f}%)")
-                
-            st.write(f"• **Ciudad no especificada / Capital**: {province_total - count_total} ofertas ({((province_total - count_total)/province_total)*100:.1f}%)")
-            
-        elif city_counts:
-            st.markdown("**Top Ciudades (selecciona una provincia para ver detalle):**")
-            all_cities = [(city, count, province) for province, cities in city_counts.items() for city, count in cities.items()]
-            for city, count, province in sorted(all_cities, key=lambda c: int(c[1]), reverse=True)[:5]:
-                st.write(f"• **{city}** ({province}): {count} ofertas")
+        if selected_region != "Todas":
+            st.markdown(f"**Ciudades en {selected_region}:**")
+            city_counts = Counter(city or "Ciudad no especificada" for city, _ in locations)
+            for city, count in city_counts.most_common():
+                st.write(f"• **{city}**: {count} ofertas ({(count/len(filtered_jobs))*100:.1f}%)")
+        else:
+            st.markdown("**Top Ciudades (selecciona una comunidad para ver detalle):**")
+            city_counts = Counter((city, region) for city, region in locations if city)
+            for (city, region), count in city_counts.most_common(5):
+                st.write(f"• **{city}** ({region}): {count} ofertas")
 
 
 def render_job_cards(filtered_jobs, selected_techs):
@@ -245,11 +232,7 @@ def render_job_cards(filtered_jobs, selected_techs):
             col1, col2 = st.columns(2)
 
             with col1:
-                loc, orig = job.get('location', 'N/A'), job.get('location_original')
-                loc_disp = loc.split(',')[0].strip() if ',' in loc else loc
-                if orig and orig != loc:
-                    loc_disp += f" (orig: {orig.split(',')[0].strip() if ',' in orig else orig})"
-                st.write(f"**Ubicacion:** {loc_disp}")
+                st.write(f"**Ubicacion:** {job['location'].split(',')[0].strip()}")
 
                 salary_display = job.get('salary') if job.get('salary') not in [None, 'N/A', ''] else "No especificado"
                 st.write(f"**Salario:** {salary_display}")
