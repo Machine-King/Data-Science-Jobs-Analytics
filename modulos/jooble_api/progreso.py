@@ -11,10 +11,15 @@ from modulos.jooble_api.modelos import Job
 
 logger = logging.getLogger(__name__)
 
+# Las ofertas se guardan ya filtradas por _process_job. Si cambia ese filtro hay que subir la versión,
+# para no continuar con el nuevo una carga empezada con el anterior.
+VERSION = 2
+
 def save(tech, result):
     """Añade una tecnología descargada por completo (una línea por tecnología)."""
     _, jobs, total_available = result
     line = json.dumps({
+        "version": VERSION,
         "tech": tech,
         "saved_at": datetime.now().isoformat(),
         "total_available": total_available,
@@ -37,7 +42,7 @@ def load():
         for line in f:
             try:
                 data = json.loads(line)
-                if datetime.fromisoformat(data["saved_at"]) < oldest:
+                if data.get("version") != VERSION or datetime.fromisoformat(data["saved_at"]) < oldest:
                     continue
                 jobs = [Job(**job) for job in data["jobs"]]
                 results[data["tech"]] = (len(jobs), jobs, data["total_available"])

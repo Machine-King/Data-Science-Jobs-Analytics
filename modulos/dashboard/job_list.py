@@ -4,7 +4,7 @@ Listado de ofertas de trabajo: filtros, aplicación de filtros, paginación y di
 import re
 import streamlit as st
 
-from modulos.dashboard.data_loader import extraer_provincia, split_city_province
+from modulos.dashboard.data_loader import extraer_provincia, split_city_province, texto_buscable
 
 
 def render_job_filters(all_jobs_unified, all_technologies):
@@ -116,7 +116,7 @@ def apply_filters(all_jobs_unified, filters):
         
         if filters['search_text']:
             terms = [t.strip().lower() for t in filters['search_text'].split(',') if t.strip()]
-            searchable = f"{j.get('title', '')} {j.get('snippet', '')}".lower()
+            searchable = texto_buscable(j)
             if not any(term in searchable for term in terms): return False
 
         if filters['selected_company'] != "Todas" and j.get('company') != filters['selected_company']: return False

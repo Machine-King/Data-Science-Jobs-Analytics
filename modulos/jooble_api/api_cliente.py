@@ -11,7 +11,7 @@ from modulos.jooble_api.configuracion import (
     MAX_ATTEMPTS, DAYS_FILTER, API_DELAY
 )
 from modulos.jooble_api.modelos import Job
-from modulos.jooble_api.procesamiento_texto import is_data_science_related, technology_appears_in_text
+from modulos.jooble_api.procesamiento_texto import is_data_science_related
 
 logger = logging.getLogger(__name__)
 
@@ -91,18 +91,13 @@ def _make_api_request(page, keywords, key_pool, location="España"):
         time.sleep(2 ** attempt)
         attempt += 1
 
-def _process_job(job, technology, cutoff_date):
+def _process_job(job, cutoff_date):
     # get() no sustituye un null por '', y un solo null haría fallar toda la tecnología
     job_title = (job.get('title') or '').strip()
     job_company = (job.get('company') or '').strip()
     job_updated = (job.get('updated') or '').strip()
     
     if not is_data_science_related(job_title):
-        return None
-    
-    job_snippet = (job.get('snippet') or '').strip()
-    if not (technology_appears_in_text(technology, job_title) or 
-            technology_appears_in_text(technology, job_snippet)):
         return None
     
     if job_updated:
@@ -117,7 +112,7 @@ def _process_job(job, technology, cutoff_date):
         title=job_title or 'N/A',
         company=job_company or 'N/A',
         url=job.get('link', 'N/A'),
-        description=job_snippet or 'N/A',
+        description=(job.get('snippet') or '').strip(),
         location=(job.get('location') or '').strip() or 'N/A',
         salary=job.get('salary', '') or 'N/A',
         created=job_updated.split('T')[0] if job_updated else 'N/A',
@@ -129,12 +124,12 @@ def _process_job(job, technology, cutoff_date):
     
     return processed_job, job_id
 
-def get_job_data(technology, key_pool):
+def get_job_data(search_term, key_pool):
     """
-    Descarga las ofertas de una tecnología. Si falla alguna página lanza la excepción
+    Descarga las ofertas de una búsqueda. Si falla alguna página lanza la excepción
     en vez de devolver una búsqueda a medias.
     """
-    logger.info(f"Buscando trabajos de '{technology}' utilizando la API de Jooble...")
+    logger.info(f"Buscando trabajos de '{search_term}' utilizando la API de Jooble...")
 
     all_jobs = []
     all_job_ids = set()
@@ -147,7 +142,7 @@ def get_job_data(technology, key_pool):
     while True:
         logger.info(f"  Fetching page {page}...")
 
-        jobs_data = _make_api_request(page, technology, key_pool)
+        jobs_data = _make_api_request(page, search_term, key_pool)
         jobs_list = jobs_data.get('jobs') or []
 
         if page == 1:
@@ -161,7 +156,7 @@ def get_job_data(technology, key_pool):
 
         jobs_added = 0
         for job in jobs_list:
-            result = _process_job(job, technology, cutoff_date)
+            result = _process_job(job, cutoff_date)
 
             if result is None:
                 continue
@@ -187,6 +182,6 @@ def get_job_data(technology, key_pool):
         page += 1
 
     final_count = len(all_jobs)
-    logger.info(f"Total de trabajos de Data Science para '{technology}': {final_count} (de {total_available} disponibles, {page} páginas)")
+    logger.info(f"Total de trabajos de Data Science para '{search_term}': {final_count} (de {total_available} disponibles, {page} páginas)")
 
     return final_count, all_jobs, total_available

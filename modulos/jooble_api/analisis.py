@@ -1,139 +1,89 @@
 import logging
+from collections import Counter, defaultdict
 from itertools import combinations
-from collections import Counter
 
-from modulos.jooble_api.configuracion import MIN_COMBO_OCCURRENCES
-from modulos.jooble_api.procesamiento_texto import technologies
-from modulos.jooble_api.modelos import Job
+from modulos.jooble_api.configuracion import MAX_COMBO_SIZE, MAX_COMBOS_PER_SIZE, MIN_COMBO_OCCURRENCES
+from modulos.jooble_api.procesamiento_texto import limpiar_html
 
 logger = logging.getLogger(__name__)
 
-def _calculate_tech_combinations(jobs):
-    if not jobs:
-        return {}
-
-    tech_order = {tech: idx for idx, tech in enumerate(technologies)}
-    min_occurrences = MIN_COMBO_OCCURRENCES
-
-    # Primer pase: normaliza y cuenta tecnologías individuales para filtrar ruido.
-    normalized_job_techs = []
-    tech_occurrences = Counter()
-
-    for job in jobs:
-        job_technologies = job.technologies if isinstance(job, Job) else job.get('technologies', [])
-
-        # Deduplicar por oferta evita inflar combinaciones y consumo de memoria.
-        unique_known_techs = {tech for tech in job_technologies if tech in tech_order}
-        if len(unique_known_techs) < 2:
-            continue
-
-        normalized_job_techs.append(unique_known_techs)
-        tech_occurrences.update(unique_known_techs)
-
-    if not normalized_job_techs:
-        return {}
-
-    # Cualquier combinación que incluya una tecnología con baja frecuencia
-    # no puede alcanzar el umbral mínimo.
-    eligible_techs = {
-        tech for tech, count in tech_occurrences.items()
-        if count >= min_occurrences
-    }
-
-    if len(eligible_techs) < 2:
-        return {}
-
-    transactions = []
-    for tech_set in normalized_job_techs:
-        filtered_techs = [tech for tech in tech_set if tech in eligible_techs]
-        if len(filtered_techs) < 2:
-            continue
-
-        sorted_techs = tuple(sorted(filtered_techs, key=tech_order.__getitem__))
-        transactions.append(sorted_techs)
-
-    if not transactions:
-        return {}
-
-    frequent_combination_counts = {}
-
-    # Nivel 2 (pares)
-    pair_counts = Counter()
-    for techs in transactions:
-        pair_counts.update(combinations(techs, 2))
-
-    frequent_k = {
-        pair: count for pair, count in pair_counts.items()
-        if count >= min_occurrences
-    }
-    frequent_combination_counts.update(frequent_k)
-
-    k = 3
-    while frequent_k:
-        prev_itemsets = sorted(frequent_k.keys())
-        prev_set = set(prev_itemsets)
-
-        # Join step: combina itemsets frecuentes de tamaño k-1 con prefijo común.
-        grouped_by_prefix = {}
-        for itemset in prev_itemsets:
-            prefix = itemset[:-1]
-            grouped_by_prefix.setdefault(prefix, []).append(itemset[-1])
-
-        candidate_set = set()
-        for prefix, suffixes in grouped_by_prefix.items():
-            suffixes.sort(key=tech_order.__getitem__)
-            for i in range(len(suffixes)):
-                for j in range(i + 1, len(suffixes)):
-                    candidate = prefix + (suffixes[i], suffixes[j])
-
-                    # Prune step: todos los subconjuntos de tamaño k-1 deben ser frecuentes.
-                    if all(candidate[:idx] + candidate[idx + 1:] in prev_set for idx in range(k)):
-                        candidate_set.add(candidate)
-
-        if not candidate_set:
-            break
-
-        candidate_counts = Counter()
-        for techs in transactions:
-            if len(techs) < k:
-                continue
-            for combo in combinations(techs, k):
-                if combo in candidate_set:
-                    candidate_counts[combo] += 1
-
-        frequent_k = {
-            combo: count for combo, count in candidate_counts.items()
-            if count >= min_occurrences
-        }
-        frequent_combination_counts.update(frequent_k)
-        k += 1
-
-    return frequent_combination_counts
-
-def _print_summary(tech_counts, tech_totals, total_unique_jobs):
-    total_jobs_available = sum(tech_totals.values())
-    
-    logger.info("\n" + "=" * 75)
-    logger.info("RESUMEN:")
-    logger.info(f"Total de trabajos únicos encontrados: {total_unique_jobs}")
-    logger.info(f"Total de trabajos disponibles en todas las búsquedas: {total_jobs_available:,}")
-    logger.info("\nDesglose por tecnología:")
-    
-    for tech, count in tech_counts.items():
-        total_for_tech = tech_totals[tech]
-        percentage = (total_for_tech / total_jobs_available * 100) if total_jobs_available > 0 else 0
-        logger.info(f"  {tech}: {count} filtrados ({total_for_tech:,} disponibles, {percentage:.1f}%)")
-
-def _process_technology_results(results, tech_counts, tech_totals, jobs_by_id):
-    for tech, (count, jobs, total_available) in results.items():
-        tech_counts[tech] = count
-        tech_totals[tech] = total_available
-        logger.info(f"{tech}: {count} trabajos encontrados ({total_available} disponibles)")
-        
+def _merge_search_results(results):
+    """
+    Junta lo que ha traído cada búsqueda en una sola lista de ofertas. Jooble solo da un trozo del
+    texto de cada oferta, distinto según lo buscado, así que la descripción reúne todos los trozos.
+    """
+    jobs_by_id = {}
+    snippets = defaultdict(dict)
+    for _, jobs, _ in results.values():
         for job in jobs:
             job_id = f"{job.title}_{job.company}"
-            if job_id not in jobs_by_id:
-                job.technologies = [tech]
-                jobs_by_id[job_id] = job
-            else:
-                jobs_by_id[job_id].technologies.append(tech)
+            jobs_by_id.setdefault(job_id, job)
+            snippets[job_id][limpiar_html(job.description)] = None
+
+    for job_id, job in jobs_by_id.items():
+        job.description = '\n'.join(filter(None, snippets[job_id])) or 'N/A'
+    return list(jobs_by_id.values())
+
+def _find_relabels(offers, vocabulario):
+    """Devuelve {jooble_id: tecnologías} de las ofertas guardadas cuyas etiquetas cambian con el vocabulario actual."""
+    relabels = {}
+    for offer in offers:
+        current = offer['technologies'] or []
+        updated = vocabulario.etiquetar(f"{offer['title']}\n{offer['description']}", current)
+        if set(updated) != set(current):
+            relabels[offer['jooble_id']] = updated
+    return relabels
+
+def _calculate_tech_combinations(tech_lists):
+    """
+    Cuenta en cuántas ofertas aparece junta cada combinación de tecnologías (algoritmo Eclat).
+
+    Cruza los conjuntos de ofertas de cada tecnología en vez de generar las combinaciones de cada
+    oferta, que con 30 tecnologías serían millones.
+    """
+    offers_by_tech = defaultdict(set)
+    for offer, techs in enumerate(tech_lists):
+        for tech in techs:
+            offers_by_tech[tech].add(offer)
+
+    level = {(tech,): offers for tech, offers in sorted(offers_by_tech.items())
+             if len(offers) >= MIN_COMBO_OCCURRENCES}
+    counts = {}
+    for size in range(2, MAX_COMBO_SIZE + 1):
+        by_prefix = defaultdict(list)
+        for combo, offers in level.items():
+            by_prefix[combo[:-1]].append((combo[-1], offers))
+
+        level = {}
+        for prefix, candidates in by_prefix.items():
+            for (tech_a, offers_a), (tech_b, offers_b) in combinations(candidates, 2):
+                shared = offers_a & offers_b
+                if len(shared) >= MIN_COMBO_OCCURRENCES:
+                    level[prefix + (tech_a, tech_b)] = shared
+
+        if not level:
+            break
+        if len(level) > MAX_COMBOS_PER_SIZE:
+            logger.warning(f"Hay {len(level)} combinaciones de {size} tecnologías; se guardan solo las más cortas")
+            break
+        counts.update((combo, len(offers)) for combo, offers in level.items())
+
+    return counts
+
+def _print_summary(results, jobs):
+    total_jobs_available = sum(total for _, _, total in results.values())
+
+    logger.info("\n" + "=" * 75)
+    logger.info("RESUMEN:")
+    logger.info(f"Total de trabajos únicos encontrados: {len(jobs)}")
+    logger.info(f"Total de trabajos disponibles en todas las búsquedas: {total_jobs_available:,}")
+
+    logger.info("\nDesglose por búsqueda:")
+    for search_term, (count, _, total) in results.items():
+        percentage = (total / total_jobs_available * 100) if total_jobs_available > 0 else 0
+        logger.info(f"  {search_term}: {count} filtrados ({total:,} disponibles, {percentage:.1f}%)")
+
+    tech_counts = Counter(tech for job in jobs for tech in job.technologies)
+    logger.info(f"\nTecnologías mencionadas: {len(tech_counts)}. Las 20 más frecuentes:")
+    for tech, count in tech_counts.most_common(20):
+        logger.info(f"  {tech}: {count} ofertas")

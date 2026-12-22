@@ -7,7 +7,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 from collections import Counter
 
-from modulos.dashboard.data_loader import load_jooble_data
+from modulos.dashboard.data_loader import load_jooble_data, texto_buscable
 
 
 def resolve_chart_data(selected_techs, tech_counter, jobs_for_charts, charts_search_text):
@@ -79,7 +79,7 @@ def _resolve_current_data(selected_techs, filtered_tech_counts, jobs_for_charts,
         search_terms = [term.strip().lower() for term in charts_search_text.split(',')]
         matching_jobs = [
             job for job in jobs_for_charts
-            if any(term in f"{job.get('title', '')} {job.get('snippet', '')}".lower() for term in search_terms)
+            if any(term in texto_buscable(job) for term in search_terms)
         ]
         
         search_filtered = Counter(tech for job in matching_jobs for tech in job.get('technologies', []) if tech in filtered_tech_counts)

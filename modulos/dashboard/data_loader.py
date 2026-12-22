@@ -2,6 +2,7 @@
 Funciones de carga de datos desde PostgreSQL y utilidades de ubicación.
 """
 import os
+import re
 
 import pandas as pd
 import streamlit as st
@@ -56,6 +57,19 @@ def extraer_provincia(loc):
         if len(parts) >= 2:
             return parts[1]
     return loc
+
+
+def texto_buscable(job):
+    """
+    Junta el título y la descripción de una oferta, en minúsculas, para buscar en ellos.
+    
+    Parameters:
+        job (dict): Oferta de trabajo.
+        
+    Returns:
+        str: Texto sin las etiquetas <b> de Jooble, que a veces parten palabras (Py<b>Spark</b>).
+    """
+    return re.sub(r'</?b>', '', f"{job.get('title', '')} {job.get('description', '')}").lower()
 
 
 def load_jooble_data_postgres(table='jobs_jooble'):

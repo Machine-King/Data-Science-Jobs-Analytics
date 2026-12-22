@@ -1,0 +1,818 @@
+﻿termino;tecnologia;estado
+.NET;.NET;activa
+ASP.NET;.NET;activa
+dotnet;.NET;activa
+VB.NET;.NET;activa
+Adobe Analytics;Adobe Analytics;activa
+Agno;Agno;activa
+AI Agents;AI Agents;activa
+agentes de IA;AI Agents;activa
+agentes IA;AI Agents;activa
+Agentic AI;AI Agents;activa
+AI Agent;AI Agents;activa
+Airbyte;Airbyte;activa
+Airflow;Airflow;activa
+MWAA;Airflow;activa
+AKS;AKS;activa
+Altair;Altair;activa
+Alteryx;Alteryx;activa
+Amazon Bedrock;Amazon Bedrock;activa
+Bedrock;Amazon Bedrock;activa
+Amazon Neptune;Amazon Neptune;activa
+AWS Neptune;Amazon Neptune;activa
+Amplitude;Amplitude;activa
+Angular;Angular;activa
+Ansible;Ansible;activa
+Apache Beam;Apache Beam;activa
+Beam;Apache Beam;activa
+Apache Kafka;Apache Kafka;activa
+Kafka;Apache Kafka;activa
+API Gateway;API Gateway;activa
+AppsFlyer;AppsFlyer;activa
+Argo;Argo;activa
+ArgoCD;Argo;activa
+Artifact Registry;Artifact Registry;activa
+Artificial Intelligence;Artificial Intelligence;activa
+AI;Artificial Intelligence;activa
+IA;Artificial Intelligence;activa
+inteligencia artificial;Artificial Intelligence;activa
+Athena;Athena;activa
+Atlan;Atlan;activa
+Aurora;Aurora;activa
+Auto-sklearn;Auto-sklearn;activa
+AutoGen;AutoGen;activa
+AutoML;AutoML;activa
+Avro;Avro;activa
+AWS;AWS;activa
+Amazon Web Services;AWS;activa
+AWS CDK;AWS CDK;activa
+CDK;AWS CDK;activa
+AWS DMS;AWS DMS;activa
+AWS Glue;AWS Glue;activa
+Glue;AWS Glue;activa
+AWS Lambda;AWS Lambda;activa
+Lambda;AWS Lambda;activa
+Lambdas;AWS Lambda;activa
+Azure;Azure;activa
+Azure AI Foundry;Azure AI Foundry;activa
+Azure Foundry;Azure AI Foundry;activa
+Microsoft Foundry;Azure AI Foundry;activa
+Azure AI Search;Azure AI Search;activa
+Azure AI Services;Azure AI Services;activa
+Azure Data Factory;Azure Data Factory;activa
+ADF;Azure Data Factory;activa
+Data Factory;Azure Data Factory;activa
+Azure Data Lake;Azure Data Lake;activa
+ADLS;Azure Data Lake;activa
+Azure DevOps;Azure DevOps;activa
+Azure Pipelines;Azure DevOps;activa
+Azure Functions;Azure Functions;activa
+Azure Machine Learning;Azure Machine Learning;activa
+Azure ML;Azure Machine Learning;activa
+Azure OpenAI;Azure OpenAI;activa
+Azure SQL;Azure SQL;activa
+SQL Azure;Azure SQL;activa
+Azure Synapse;Azure Synapse;activa
+Synapse;Azure Synapse;activa
+Bash;Bash;activa
+BERT;BERT;activa
+Bicep;Bicep;activa
+BigQuery;BigQuery;activa
+Bigtable;Bigtable;activa
+Bitbucket;Bitbucket;activa
+Blob Storage;Blob Storage;activa
+Bokeh;Bokeh;activa
+boto3;boto3;activa
+Braze;Braze;activa
+Business Objects;Business Objects;activa
+SAP BO;Business Objects;activa
+C;C;activa
+C#;C#;activa
+CSharp;C#;activa
+C++;C++;activa
+cpp;C++;activa
+Cassandra;Cassandra;activa
+Casandra;Cassandra;activa
+CatBoost;CatBoost;activa
+Celery;Celery;activa
+Celonis;Celonis;activa
+Chroma;Chroma;activa
+ChromaDB;Chroma;activa
+CI/CD;CI/CD;activa
+Continuous Integration;CI/CD;activa
+integracion continua;CI/CD;activa
+integración continua;CI/CD;activa
+Claude;Claude;activa
+Anthropic;Claude;activa
+Claude Code;Claude Code;activa
+ClickHouse;ClickHouse;activa
+Cloud Build;Cloud Build;activa
+Cloud Composer;Cloud Composer;activa
+Composer;Cloud Composer;activa
+Cloud Functions;Cloud Functions;activa
+Cloud Run;Cloud Run;activa
+Cloud Scheduler;Cloud Scheduler;activa
+Cloud SQL;Cloud SQL;activa
+Cloud Storage;Cloud Storage;activa
+GCS;Cloud Storage;activa
+Cloudera;Cloudera;activa
+CloudFormation;CloudFormation;activa
+CloudWatch;CloudWatch;activa
+CNN;CNN;activa
+CNNs;CNN;activa
+Codex;Codex;activa
+Cognos;Cognos;activa
+Collibra;Collibra;activa
+Computer Vision;Computer Vision;activa
+vision artificial;Computer Vision;activa
+vision por computador;Computer Vision;activa
+visión artificial;Computer Vision;activa
+visión computacional;Computer Vision;activa
+visión por computador;Computer Vision;activa
+Conda;Conda;activa
+Anaconda;Conda;activa
+Confluence;Confluence;activa
+Confluent;Confluent;activa
+Control-M;Control-M;activa
+Copilot Studio;Copilot Studio;activa
+Cosmos DB;Cosmos DB;activa
+CrewAI;CrewAI;activa
+CSS;CSS;activa
+CSS3;CSS;activa
+CUDA;CUDA;activa
+Cursor;Cursor;activa
+Cypher;Cypher;activa
+D3.js;D3.js;activa
+D3;D3.js;activa
+Dagster;Dagster;activa
+Dash;Dash;activa
+Dask;Dask;activa
+Databricks;Databricks;activa
+Databricks Genie;Databricks Genie;activa
+Genie;Databricks Genie;activa
+Databricks Workflows;Databricks Workflows;activa
+Datadog;Datadog;activa
+Dataflow;Dataflow;activa
+Dataform;Dataform;activa
+Dataiku;Dataiku;activa
+DataOps;DataOps;activa
+Dataproc;Dataproc;activa
+Datorama;Datorama;activa
+DAX;DAX;activa
+DB2;DB2;activa
+dbt;dbt;activa
+Data Build Tool;dbt;activa
+Debezium;Debezium;activa
+Deep Learning;Deep Learning;activa
+aprendizaje profundo;Deep Learning;activa
+DL;Deep Learning;activa
+DeepEval;DeepEval;activa
+DeepSpeed;DeepSpeed;activa
+Delta Lake;Delta Lake;activa
+DeltaTables;Delta Lake;activa
+Delta Live Tables;Delta Live Tables;activa
+DLT;Delta Live Tables;activa
+Denodo;Denodo;activa
+DevOps;DevOps;activa
+Diffusers;Diffusers;activa
+Django;Django;activa
+Docker;Docker;activa
+DocumentDB;DocumentDB;activa
+Domo;Domo;activa
+Dremio;Dremio;activa
+Druid;Druid;activa
+DSPy;DSPy;activa
+DuckDB;DuckDB;activa
+DVC;DVC;activa
+Dynamics 365;Dynamics 365;activa
+Dynamics CRM;Dynamics 365;activa
+Microsoft Dynamics;Dynamics 365;activa
+DynamoDB;DynamoDB;activa
+Dynatrace;Dynatrace;activa
+EC2;EC2;activa
+ECS;ECS;activa
+EKS;EKS;activa
+Elasticsearch;Elasticsearch;activa
+Elastic Stack;Elasticsearch;activa
+ELK;Elasticsearch;activa
+Eloqua;Eloqua;activa
+EMR;EMR;activa
+ETL;ETL;activa
+ELT;ETL;activa
+ETLs;ETL;activa
+Event Hubs;Event Hubs;activa
+Event Hub;Event Hubs;activa
+EventBridge;EventBridge;activa
+EViews;EViews;activa
+Exasol;Exasol;activa
+Excel;Excel;activa
+Express.js;Express.js;activa
+ExpressJS;Express.js;activa
+FAISS;FAISS;activa
+Fargate;Fargate;activa
+FastAPI;FastAPI;activa
+Firebase;Firebase;activa
+Firestore;Firestore;activa
+Fivetran;Fivetran;activa
+Flask;Flask;activa
+Flink;Flink;activa
+Flyte;Flyte;activa
+Fortify;Fortify;activa
+FSDP;FSDP;activa
+Fullstory;Fullstory;activa
+GANs;GANs;activa
+GAN;GANs;activa
+GCP;GCP;activa
+Google Cloud;GCP;activa
+Google Cloud Platform;GCP;activa
+Gemini;Gemini;activa
+Generative AI;Generative AI;activa
+AI Generativa;Generative AI;activa
+GenAI;Generative AI;activa
+IA Generativa;Generative AI;activa
+Inteligencia Artificial Generativa;Generative AI;activa
+Gensim;Gensim;activa
+GIS;GIS;activa
+Git;Git;activa
+Gitflow;Git;activa
+GitHub;GitHub;activa
+GitHub Actions;GitHub Actions;activa
+GitHub Copilot;GitHub Copilot;activa
+GitLab;GitLab;activa
+GitLab CI;GitLab CI;activa
+GitOps;GitOps;activa
+GKE;GKE;activa
+Google Kubernetes Engine;GKE;activa
+Go;Go;activa
+Golang;Go;activa
+Google ADK;Google ADK;activa
+ADK;Google ADK;activa
+Google Analytics;Google Analytics;activa
+GA4;Google Analytics;activa
+Google Apps Script;Google Apps Script;activa
+Apps Script;Google Apps Script;activa
+Google Colab;Google Colab;activa
+Colab;Google Colab;activa
+Google Search Console;Google Search Console;activa
+Google Sheets;Google Sheets;activa
+Google Tag Manager;Google Tag Manager;activa
+GTM;Google Tag Manager;activa
+Grafana;Grafana;activa
+GraphQL;GraphQL;activa
+Great Expectations;Great Expectations;activa
+Gremlin;Gremlin;activa
+gRPC;gRPC;activa
+H2O.ai;H2O.ai;activa
+h2o;H2O.ai;activa
+Hadoop;Hadoop;activa
+Halcon;Halcon;activa
+Haystack;Haystack;activa
+HBase;HBase;activa
+HDFS;HDFS;activa
+Helm;Helm;activa
+Hightouch;Hightouch;activa
+Hive;Hive;activa
+HiveQL;Hive;activa
+HPC;HPC;activa
+HTML;HTML;activa
+HTML5;HTML;activa
+HubSpot;HubSpot;activa
+Hudi;Hudi;activa
+Hue;Hue;activa
+Hugging Face;Hugging Face;activa
+HugginFace;Hugging Face;activa
+IaC;IaC;activa
+infraestructura como código;IaC;activa
+Infrastructure as Code;IaC;activa
+IAM;IAM;activa
+IBM Cloud;IBM Cloud;activa
+Iceberg;Iceberg;activa
+Impala;Impala;activa
+InfluxDB;InfluxDB;activa
+Informatica;Informatica;activa
+IICS;Informatica;activa
+PowerCenter;Informatica;activa
+Informix;Informix;activa
+IoT;IoT;activa
+Java;Java;activa
+JavaScript;JavaScript;activa
+JS;JavaScript;activa
+JAX;JAX;activa
+JD Edwards;JD Edwards;activa
+Jenkins;Jenkins;activa
+Jira;Jira;activa
+JMP;JMP;activa
+JSON;JSON;activa
+Julia;Julia;activa
+Jupyter;Jupyter;activa
+Jupyter Notebooks;Jupyter;activa
+JupyterLab;Jupyter;activa
+Kedro;Kedro;activa
+Keras;Keras;activa
+Key Vault;Key Vault;activa
+Kibana;Kibana;activa
+Kinesis;Kinesis;activa
+KNIME;KNIME;activa
+Kotlin;Kotlin;activa
+KServe;KServe;activa
+Kubeflow;Kubeflow;activa
+Kubernetes;Kubernetes;activa
+K8s;Kubernetes;activa
+Kudu;Kudu;activa
+Lake Formation;Lake Formation;activa
+LangChain;LangChain;activa
+Langfuse;Langfuse;activa
+LangGraph;LangGraph;activa
+LangSmith;LangSmith;activa
+Lightdash;Lightdash;activa
+LightGBM;LightGBM;activa
+Linux;Linux;activa
+Llama;Llama;activa
+LlamaIndex;LlamaIndex;activa
+LLM;LLM;activa
+Large Language Model;LLM;activa
+Large Language Models;LLM;activa
+LLMs;LLM;activa
+LLMOps;LLMOps;activa
+Logic Apps;Logic Apps;activa
+Looker;Looker;activa
+Looker Studio;Looker Studio;activa
+Data Studio;Looker Studio;activa
+LookML;LookML;activa
+LSTM;LSTM;activa
+Luigi;Luigi;activa
+Machine Learning;Machine Learning;activa
+aprendizaje automatico;Machine Learning;activa
+aprendizaje automático;Machine Learning;activa
+ML;Machine Learning;activa
+MacOS;MacOS;activa
+MariaDB;MariaDB;activa
+Marketo;Marketo;activa
+Matillion;Matillion;activa
+Matlab;Matlab;activa
+Matplotlib;Matplotlib;activa
+Maven;Maven;activa
+MCP;MCP;activa
+Model Context Protocol;MCP;activa
+MDX;MDX;activa
+Megatron-LM;Megatron-LM;activa
+Metabase;Metabase;activa
+Metaflow;Metaflow;activa
+Microsoft 365;Microsoft 365;activa
+M365;Microsoft 365;activa
+O365;Microsoft 365;activa
+Office 365;Microsoft 365;activa
+Microsoft Access;Microsoft Access;activa
+MS Access;Microsoft Access;activa
+Microsoft Copilot;Microsoft Copilot;activa
+Microsoft Fabric;Microsoft Fabric;activa
+Dataflows Gen2;Microsoft Fabric;activa
+Fabric;Microsoft Fabric;activa
+Microsoft Office;Microsoft Office;activa
+MS Office;Microsoft Office;activa
+paquete Office;Microsoft Office;activa
+Microsoft Purview;Microsoft Purview;activa
+Purview;Microsoft Purview;activa
+Microsoft Teams;Microsoft Teams;activa
+MS Teams;Microsoft Teams;activa
+MicroStrategy;MicroStrategy;activa
+Milvus;Milvus;activa
+Minitab;Minitab;activa
+Mistral;Mistral;activa
+Mixpanel;Mixpanel;activa
+MLflow;MLflow;activa
+MLOps;MLOps;activa
+MongoDB;MongoDB;activa
+Mongo;MongoDB;activa
+MSK;MSK;activa
+MXNet;MXNet;activa
+MySQL;MySQL;activa
+n8n;n8n;activa
+Navision;Navision;activa
+Neo4j;Neo4j;activa
+NestJS;NestJS;activa
+NetSuite;NetSuite;activa
+Neural Networks;Neural Networks;activa
+Neural Network;Neural Networks;activa
+redes neuronales;Neural Networks;activa
+Next.js;Next.js;activa
+Nexus;Nexus;activa
+NiFi;NiFi;activa
+NLP;NLP;activa
+Natural Language Processing;NLP;activa
+PLN;NLP;activa
+procesamiento de lenguaje natural;NLP;activa
+procesamiento del lenguaje natural;NLP;activa
+NLTK;NLTK;activa
+Node.js;Node.js;activa
+NodeJS;Node.js;activa
+NoSQL;NoSQL;activa
+Notion;Notion;activa
+NumPy;NumPy;activa
+NVivo;NVivo;activa
+OBIEE;OBIEE;activa
+Oracle BI;OBIEE;activa
+Objective-C;Objective-C;activa
+OCR;OCR;activa
+OLAP;OLAP;activa
+Ollama;Ollama;activa
+OneLake;OneLake;activa
+ONNX;ONNX;activa
+Oozie;Oozie;activa
+OpenAI;OpenAI;activa
+ChatGPT;OpenAI;activa
+GPT;OpenAI;activa
+GPT4;OpenAI;activa
+OpenAI API;OpenAI;activa
+OpenCV;OpenCV;activa
+OpenSearch;OpenSearch;activa
+OpenShift;OpenShift;activa
+OpenStack;OpenStack;activa
+OpenTelemetry;OpenTelemetry;activa
+Optuna;Optuna;activa
+Oracle;Oracle;activa
+Oracle Cloud;Oracle Cloud;activa
+OCI;Oracle Cloud;activa
+Oracle Data Integrator;Oracle Data Integrator;activa
+ODI;Oracle Data Integrator;activa
+Oracle HCM;Oracle HCM;activa
+Outlook;Outlook;activa
+Palantir Foundry;Palantir Foundry;activa
+Palantir;Palantir Foundry;activa
+Pandas;Pandas;activa
+Parquet;Parquet;activa
+PEFT;PEFT;activa
+Pendo;Pendo;activa
+Pentaho;Pentaho;activa
+Perl;Perl;activa
+PHP;PHP;activa
+Pig;Pig;activa
+Pillow;Pillow;activa
+Pinecone;Pinecone;activa
+PL/SQL;PL/SQL;activa
+PL-SQL;PL/SQL;activa
+Plotly;Plotly;activa
+Polars;Polars;activa
+PostgreSQL;PostgreSQL;activa
+Postgres;PostgreSQL;activa
+PostgresSQL;PostgreSQL;activa
+PostHog;PostHog;activa
+Postman;Postman;activa
+Power Apps;Power Apps;activa
+Power Automate;Power Automate;activa
+Power BI;Power BI;activa
+PBI;Power BI;activa
+Power Pivot;Power Pivot;activa
+Power Platform;Power Platform;activa
+Power Query;Power Query;activa
+PowerPoint;PowerPoint;activa
+PowerShell;PowerShell;activa
+Prefect;Prefect;activa
+Presto;Presto;activa
+Prometheus;Prometheus;activa
+Prompt Engineering;Prompt Engineering;activa
+Prophet;Prophet;activa
+Pub/Sub;Pub/Sub;activa
+PubSub;Pub/Sub;activa
+Pulumi;Pulumi;activa
+PyCharm;PyCharm;activa
+Pydantic;Pydantic;activa
+PydanticAI;PydanticAI;activa
+PyMC;PyMC;activa
+PyMC3;PyMC;activa
+PySpark;PySpark;activa
+Python;Python;activa
+Phyton;Python;activa
+py;Python;activa
+python2;Python;activa
+python3;Python;activa
+PyTorch;PyTorch;activa
+torch;PyTorch;activa
+PyTorch Lightning;PyTorch Lightning;activa
+Qdrant;Qdrant;activa
+QGIS;QGIS;activa
+Qlik;Qlik;activa
+QlickView;Qlik;activa
+QlikSense;Qlik;activa
+QlikView;Qlik;activa
+QuickSight;QuickSight;activa
+Qwen;Qwen;activa
+R;R;activa
+RStudio;R;activa
+RabbitMQ;RabbitMQ;activa
+RAG;RAG;activa
+RAGs;RAG;activa
+Retrieval Augmented Generation;RAG;activa
+RAPIDS;RAPIDS;activa
+Ray;Ray;activa
+RDS;RDS;activa
+React;React;activa
+React.js;React;activa
+ReactJS;React;activa
+Redash;Redash;activa
+Redis;Redis;activa
+Redshift;Redshift;activa
+Reinforcement Learning;Reinforcement Learning;activa
+aprendizaje por refuerzo;Reinforcement Learning;activa
+RL;Reinforcement Learning;activa
+REST API;REST API;activa
+API REST;REST API;activa
+APIs REST;REST API;activa
+REST APIs;REST API;activa
+RESTful;REST API;activa
+Retool;Retool;activa
+RevenueCat;RevenueCat;activa
+RNN;RNN;activa
+RNNs;RNN;activa
+ROS;ROS;activa
+ROS2;ROS;activa
+Route 53;Route 53;activa
+RPA;RPA;activa
+Ruby;Ruby;activa
+Rust;Rust;activa
+S3;S3;activa
+SageMaker;SageMaker;activa
+Salesforce;Salesforce;activa
+SAP;SAP;activa
+SAP Analytics Cloud;SAP Analytics Cloud;activa
+SAP BW;SAP BW;activa
+SAP Data Services;SAP Data Services;activa
+SAP HANA;SAP HANA;activa
+SAP S/4HANA;SAP S/4HANA;activa
+4HANA;SAP S/4HANA;activa
+S/4HANA;SAP S/4HANA;activa
+S4HANA;SAP S/4HANA;activa
+SAP SuccessFactors;SAP SuccessFactors;activa
+SuccessFactors;SAP SuccessFactors;activa
+SAS;SAS;activa
+Scala;Scala;activa
+Scikit-learn;Scikit-learn;activa
+scikit;Scikit-learn;activa
+sklearn;Scikit-learn;activa
+SciPy;SciPy;activa
+Seaborn;Seaborn;activa
+Semantic Kernel;Semantic Kernel;activa
+ServiceNow;ServiceNow;activa
+SGLang;SGLang;activa
+SharePoint;SharePoint;activa
+Shell;Shell;activa
+Shell Script;Shell;activa
+Shell Scripting;Shell;activa
+Shiny;Shiny;activa
+Signavio;Signavio;activa
+Simulink;Simulink;activa
+SingleStore;SingleStore;activa
+Sisense;Sisense;activa
+Slack;Slack;activa
+Slurm;Slurm;activa
+Snowflake;Snowflake;activa
+Snowpark;Snowpark;activa
+Snowpipe;Snowpipe;activa
+SNS;SNS;activa
+SOAP;SOAP;activa
+Solr;Solr;activa
+SonarQube;SonarQube;activa
+Sonar;SonarQube;activa
+spaCy;spaCy;activa
+Spanner;Spanner;activa
+Spark;Spark;activa
+Apache Spark;Spark;activa
+Spark MLlib;Spark MLlib;activa
+MLlib;Spark MLlib;activa
+SparkML;Spark MLlib;activa
+Spark SQL;Spark SQL;activa
+Spark Streaming;Spark Streaming;activa
+Structured Streaming;Spark Streaming;activa
+SPARQL;SPARQL;activa
+Splunk;Splunk;activa
+Spotfire;Spotfire;activa
+Spring Boot;Spring Boot;activa
+SPSS;SPSS;activa
+SQL;SQL;activa
+Structured Query Language;SQL;activa
+T-SQL;SQL;activa
+Transact-SQL;SQL;activa
+SQL Server;SQL Server;activa
+MS SQL;SQL Server;activa
+SQLAlchemy;SQLAlchemy;activa
+SQLite;SQLite;activa
+SQLMesh;SQLMesh;activa
+SQS;SQS;activa
+SSAS;SSAS;activa
+SSIS;SSIS;activa
+SSRS;SSRS;activa
+Stable Diffusion;Stable Diffusion;activa
+Starburst;Starburst;activa
+Stata;Stata;activa
+Statsig;Statsig;activa
+Statsmodels;Statsmodels;activa
+Step Functions;Step Functions;activa
+Stratio;Stratio;activa
+Streamlit;Streamlit;activa
+Supabase;Supabase;activa
+Superset;Superset;activa
+SVN;SVN;activa
+Swagger;Swagger;activa
+OpenAPI;Swagger;activa
+Sybase;Sybase;activa
+Tableau;Tableau;activa
+Talend;Talend;activa
+TensorBoard;TensorBoard;activa
+TensorFlow;TensorFlow;activa
+TensorFlow.js;TensorFlow;activa
+tf;TensorFlow;activa
+TensorRT;TensorRT;activa
+Teradata;Teradata;activa
+Terraform;Terraform;activa
+TFX;TFX;activa
+TensorFlow Extended;TFX;activa
+Think-Cell;Think-Cell;activa
+ThoughtSpot;ThoughtSpot;activa
+Transformers;Transformers;activa
+Transformers.js;Transformers;activa
+Trello;Trello;activa
+Trino;Trino;activa
+Triton;Triton;activa
+TypeScript;TypeScript;activa
+Unity Catalog;Unity Catalog;activa
+Unix;Unix;activa
+Unreal Engine;Unreal Engine;activa
+Vaex;Vaex;activa
+VBA;VBA;activa
+Vector databases;Vector databases;activa
+Vector Database;Vector databases;activa
+VectorDB;Vector databases;activa
+VectorDBs;Vector databases;activa
+Vercel;Vercel;activa
+Vertex AI;Vertex AI;activa
+Vertica;Vertica;activa
+Visio;Visio;activa
+Visual Basic;Visual Basic;activa
+VB;Visual Basic;activa
+Visual Studio;Visual Studio;activa
+vLLM;vLLM;activa
+VS Code;VS Code;activa
+Visual Studio Code;VS Code;activa
+Vue.js;Vue.js;activa
+Vue;Vue.js;activa
+VueJS;Vue.js;activa
+Weaviate;Weaviate;activa
+WebSockets;WebSockets;activa
+Weights & Biases;Weights & Biases;activa
+W&B;Weights & Biases;activa
+wandb;Weights & Biases;activa
+Whisper;Whisper;activa
+Windows;Windows;activa
+Word;Word;activa
+Workday;Workday;activa
+XGBoost;XGBoost;activa
+XML;XML;activa
+YAML;YAML;activa
+YARN;YARN;activa
+YOLO;YOLO;activa
+Zapier;Zapier;activa
+Zendesk;Zendesk;activa
+ZenML;ZenML;activa
+Access;;descartada
+ACL;;descartada
+Adjust;;descartada
+Adobe;;descartada
+Agents;;descartada
+Agile;;descartada
+AI Platform;;descartada
+Amazon;;descartada
+Analytics;;descartada
+Apache;;descartada
+API;;descartada
+APIs;;descartada
+App Services;;descartada
+ARIMA;;descartada
+Atlas;;descartada
+Azure AI;;descartada
+Azure Cloud;;descartada
+Azure Data Platform;;descartada
+Barcelona;;descartada
+BBDD;;descartada
+BI;;descartada
+Big Data;;descartada
+BPM;;descartada
+BPMN;;descartada
+Build;;descartada
+Business Intelligence;;descartada
+Business Intelligence Analyst;;descartada
+CDPs;;descartada
+Cloud;;descartada
+Cloud Object Storage;;descartada
+Code;;descartada
+Comet;;descartada
+Computer Science;;descartada
+Computer Vision Engineer;;descartada
+Connect;;descartada
+Continuous Delivery;;descartada
+Copilot;;descartada
+COS;;descartada
+CPQ;;descartada
+CRM;;descartada
+CSV;;descartada
+CV;;descartada
+Data;;descartada
+Data Analyst;;descartada
+Data Analytics;;descartada
+Data Engineer;;descartada
+Data Engineering;;descartada
+Data Lake;;descartada
+Data Lakes;;descartada
+Data Mining;;descartada
+Data Science;;descartada
+Data Scientist;;descartada
+Data Vault;;descartada
+Data Warehouse;;descartada
+Data Warehousing;;descartada
+Datasets;;descartada
+Datos;;descartada
+DDL;;descartada
+Delta;;descartada
+Design;;descartada
+DMS;;descartada
+DS;;descartada
+DSPs;;descartada
+Dynamics;;descartada
+Elastic;;descartada
+EMNLP;;descartada
+Engineering;;descartada
+ERP;;descartada
+España;;descartada
+Express;;descartada
+Feature Store;;descartada
+Finance;;descartada
+Functions;;descartada
+Good Clinical Practice;;descartada
+Google;;descartada
+Hybrid;;descartada
+IBM;;descartada
+ICH;;descartada
+ICLR;;descartada
+ICML;;descartada
+Informatica Cloud;;descartada
+Infrastructure;;descartada
+Knox;;descartada
+Lakehouse;;descartada
+Lightning;;descartada
+Madrid;;descartada
+Make;;descartada
+Mathematics;;descartada
+Meta;;descartada
+Microsoft;;descartada
+ML Engineer;;descartada
+Mode;;descartada
+Modeling;;descartada
+Mosaic;;descartada
+MyHG;;descartada
+Neptune;;descartada
+NeurIPS;;descartada
+Node;;descartada
+Notebooks;;descartada
+Office;;descartada
+OLTP;;descartada
+Omni;;descartada
+OOP;;descartada
+Open Source;;descartada
+ORMs;;descartada
+PCA;;descartada
+Performics;;descartada
+Pipelines;;descartada
+Programación;;descartada
+Random Forest;;descartada
+Ranger;;descartada
+Real-Time;;descartada
+Remote;;descartada
+Reporting;;descartada
+REST;;descartada
+Robotics;;descartada
+SARIMA;;descartada
+Scrum;;descartada
+Search;;descartada
+Segment;;descartada
+Server;;descartada
+SFTP;;descartada
+Sheets;;descartada
+Sigma;;descartada
+Silver;;descartada
+Soda;;descartada
+Spain;;descartada
+Spring;;descartada
+Star;;descartada
+Starcom;;descartada
+Statistics;;descartada
+Stitch;;descartada
+Storage;;descartada
+Storm;;descartada
+Strategy;;descartada
+SVM;;descartada
+TDD;;descartada
+Veeva;;descartada
+Workflows;;descartada
+XSD;;descartada
+Zenith;;descartada
+A2A;A2A;nueva
+Datasphere;Datasphere;nueva

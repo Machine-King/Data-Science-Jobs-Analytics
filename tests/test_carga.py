@@ -15,7 +15,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import api_template
-from modulos.jooble_api import api_cliente, base_datos, progreso
+from modulos.jooble_api import api_cliente, base_datos, progreso, vocabulario
 from modulos.jooble_api.api_cliente import KeyPool, NoApiKeysLeft, get_job_data
 
 
@@ -122,11 +122,20 @@ class CargaCompletaTests(CargaTestCase):
     def setUp(self):
         super().setUp()
         self.saved = []
-        self.replace(api_template, "technologies", self.techs)
+        self.history = []
+        self.relabeled = []
+        self.replace(api_template, "SEARCH_TERMS", self.techs)
         self.replace(api_template, "JOOBLE_API_KEYS", ["a"])
         self.replace(api_template, "_validate_config", lambda: None)
         self.replace(base_datos, "save_tech_combinations", lambda combinations: None)
         self.replace(base_datos, "insert_jobs_to_postgres", self.saved.append)
+        self.replace(base_datos, "load_offers", lambda table: self.history)
+        self.replace(base_datos, "update_technologies", lambda table, relabels: self.relabeled.append(relabels))
+        # Vocabulario propio, para no depender del de verdad ni poder modificarlo
+        self.replace(vocabulario, "RUTA", self.progress_file.with_name("vocabulario.csv"))
+        known = [*self.techs, "PySpark", "dbt", "Snowflake", "Azure", "Azure Data Factory"]
+        rows = ["termino;tecnologia;estado", *(f"{tech};{tech};activa" for tech in known)]
+        vocabulario.RUTA.write_text("\n".join(rows), encoding="utf-8")
 
     def test_una_carga_cortada_no_se_guarda_y_continua_despues(self):
         available = {tech: offers(tech, 5) for tech in self.techs}
@@ -144,11 +153,56 @@ class CargaCompletaTests(CargaTestCase):
         self.assertEqual(len(self.saved[0]), 20)
         self.assertFalse(self.progress_file.exists())
 
+    def test_no_continua_una_carga_guardada_con_otro_filtro(self):
+        progreso.save("Python", (0, [], 5))
+        self.assertEqual(set(progreso.load()), {"Python"})
+        old = json.loads(self.progress_file.read_text(encoding="utf-8"))
+        del old["version"]  # Así las guardaba la primera versión
+        self.progress_file.write_text(json.dumps(old), encoding="utf-8")
+        self.assertEqual(progreso.load(), {})
+
     def test_no_guarda_si_casi_todas_las_busquedas_vuelven_vacias(self):
         self.use_api({"Python": offers("Python", 5)})
         with self.assertRaises(SystemExit):
             api_template.main()
         self.assertEqual(self.saved, [])
+
+    def test_une_los_fragmentos_y_etiqueta_por_su_texto(self):
+        same = {"company": "Acme"}
+        self.use_api({
+            "Python": offers("Python", 1, snippet="...<b>Python</b> y dbt sobre Snowflake...", **same),
+            "Spark": offers("Spark", 1, snippet="...Py<b>Spark</b> en Azure Data Factory...", **same),
+            "SQL": offers("SQL", 1, snippet="...sin ninguna herramienta...", company="Otra"),
+            "Pandas": offers("Pandas", 1, company="Otra más"),
+        })
+        api_template.main()
+        jobs = {job["company"]: job for job in self.saved[0]}
+        self.assertEqual(set(jobs), {"Acme", "Otra más"})  # 'Otra' no menciona ninguna tecnología
+        self.assertEqual(set(jobs["Acme"]["technologies"]),
+                         {"Python", "dbt", "Snowflake", "PySpark", "Azure", "Azure Data Factory"})
+        self.assertEqual(jobs["Acme"]["description"],
+                         "...Python y dbt sobre Snowflake...\n...PySpark en Azure Data Factory...")
+
+    def test_descubre_una_tecnologia_y_la_aplica_al_historico(self):
+        def saved_offer(i, description):
+            return {"jooble_id": i, "title": "Data Engineer", "company": f"Empresa {i}",
+                    "description": description, "technologies": ["Python"]}
+        self.history = [saved_offer(i, "Python") for i in range(100)]
+        self.history += [saved_offer(i, "Python, Zyntra y SQL") for i in range(100, 105)]
+        for offer in self.history[100:]:
+            offer["technologies"] = ["Python", "SQL"]
+        self.use_api({tech: offers(tech, 1) for tech in self.techs})
+        api_template.main()
+        self.assertEqual(self.relabeled, [{i: ["Python", "SQL", "Zyntra"] for i in range(100, 105)}])
+        self.assertIn("Zyntra;Zyntra;nueva", vocabulario.RUTA.read_text(encoding="utf-8"))
+
+    def test_no_reetiqueta_solo_medio_historico(self):
+        self.history = [{"jooble_id": i, "title": "Data Engineer", "company": "Acme",
+                         "description": "Python y SQL", "technologies": ["Python"]} for i in range(100)]
+        self.use_api({tech: offers(tech, 1) for tech in self.techs})
+        api_template.main()
+        self.assertEqual(self.relabeled, [])
+        self.assertEqual(len(self.saved[0]), 4)
 
 
 class HistoricoTests(unittest.TestCase):

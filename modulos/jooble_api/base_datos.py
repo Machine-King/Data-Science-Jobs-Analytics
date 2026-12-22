@@ -1,10 +1,13 @@
 import logging
 import psycopg2
-from psycopg2.extras import execute_values
+from contextlib import closing
+from psycopg2.extras import RealDictCursor, execute_values
 import os
 
 from dotenv import load_dotenv
 load_dotenv()
+
+from modulos.jooble_api.procesamiento_texto import limpiar_html
 
 logger = logging.getLogger(__name__)
 
@@ -130,3 +133,41 @@ def save_tech_combinations(tech_combination_counts):
     finally:
         if conn:
             conn.close()
+
+def load_offers(table):
+    """Lee de jobs_jooble o jobs_jooble_history lo necesario para etiquetar sus ofertas."""
+    with closing(psycopg2.connect(POSTGRES_CONN_STR)) as conn, conn.cursor(cursor_factory=RealDictCursor) as cur:
+        cur.execute(f'SELECT jooble_id, title, company, description, technologies FROM {table}')
+        offers = cur.fetchall()
+    for offer in offers:
+        offer['description'] = limpiar_html(offer['description'])
+    return offers
+
+def update_technologies(table, technologies_by_id):
+    """Cambia las tecnologías de las ofertas indicadas, todas o ninguna."""
+    with closing(psycopg2.connect(POSTGRES_CONN_STR)) as conn, conn, conn.cursor() as cur:
+        execute_values(
+            cur,
+            f'''
+            UPDATE {table} AS t
+            SET technologies = v.technologies
+            FROM (VALUES %s) AS v (jooble_id, technologies)
+            WHERE t.jooble_id = v.jooble_id
+            ''',
+            list(technologies_by_id.items()),
+            template='(%s, %s::text[])',
+            page_size=BATCH_SIZE
+        )
+    logger.info(f"Etiquetas actualizadas en {len(technologies_by_id)} ofertas de {table}.")
+
+def backup_history_technologies():
+    """
+    Copia las etiquetas del histórico en jobs_jooble_history_copia, solo la primera vez. Hacen falta
+    porque muchas salieron de fragmentos que no se guardaron, y no se podrían volver a calcular.
+    """
+    with closing(psycopg2.connect(POSTGRES_CONN_STR)) as conn, conn, conn.cursor() as cur:
+        cur.execute('''
+            CREATE TABLE IF NOT EXISTS jobs_jooble_history_copia AS
+            SELECT jooble_id, technologies FROM jobs_jooble_history
+        ''')
+        cur.execute('ALTER TABLE jobs_jooble_history_copia ENABLE ROW LEVEL SECURITY')  # Como las demás tablas
