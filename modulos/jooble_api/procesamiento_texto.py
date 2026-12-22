@@ -1,5 +1,6 @@
 import html
 import re
+import unicodedata
 
 ds_keywords = [
     'data scientist', 'data science', 'científico de datos',
@@ -8,17 +9,15 @@ ds_keywords = [
     'machine learning', 'ml engineer', 'aprendizaje automático',
     'artificial intelligence', 'inteligencia artificial', 'ai engineer',
     'deep learning', 'neural network', 'redes neuronales',
-    'computer vision', 'visión por computador', 'vision por computador',
+    'computer vision', 'visión por computador',
     'business intelligence', 'bi analyst', 'analytics',
     'business analyst', 'analista de negocio',
     'quantitative analyst', 'research analyst',
     'estadístico', 'statistician', 'biostatistician',
     'research scientist', 'investigador', 'científico',
     'data mining', 'minería de datos', 'predictive analytics',
-    'nlp engineer', 'mlops', 'data ops', 'feature engineer'
+    'nlp engineer', 'mlops', 'ml ops', 'data ops', 'dataops', 'feature engineer'
 ]
-
-_DS_KEYWORD_PATTERNS = [re.compile(rf'\b{re.escape(kw)}\b') for kw in ds_keywords]
 
 STANDALONE_KEYWORDS = frozenset([
     'scientist', 'analista', 'statistician', 'estadístico', 
@@ -28,22 +27,25 @@ CONTEXT_WORDS = frozenset([
     'data', 'machine', 'artificial', 'business', 'research', 'quantitative', 'analytics'
 ])
 
+def _normalizar(titulo):
+    """Unifica cómo se escriben los títulos: 'CIENTÍFICO / A  DE DATOS_B' -> 'cientifico/a de datos b'"""
+    sin_tildes = re.sub(r'[\u0300-\u036f]', '', unicodedata.normalize('NFD', titulo.lower()))
+    return re.sub(r' ?/ ?', '/', re.sub(r'[\s_]+', ' ', sin_tildes))
+
+def _patron(keywords):
+    """Busca cualquiera de las palabras clave, también en plural."""
+    return re.compile(rf"\b(?:{'|'.join(re.escape(_normalizar(kw)) for kw in keywords)})s?\b")
+
+_DS_PATTERN = _patron(ds_keywords)
+_STANDALONE_PATTERN = _patron(STANDALONE_KEYWORDS)
+# 'Ingeniero/a de Datos', 'INGENIERO/A DATOS', 'Científica de Datos', 'Analista Senior de Datos'...
+_DATOS_PATTERN = re.compile(r'\b(?:ingenier|cientific|analista)\S*(?: \S+){0,2} datos\b')
+
 def is_data_science_related(title):
-    if not title:
-        return False
-
-    title_lower = title.lower()
-
-    for pattern in _DS_KEYWORD_PATTERNS:
-        if pattern.search(title_lower):
-            return True
-
-    for keyword in STANDALONE_KEYWORDS:
-        if re.search(rf'\b{re.escape(keyword)}\b', title_lower):
-            if any(context in title_lower for context in CONTEXT_WORDS):
-                return True
-    
-    return False
+    title = _normalizar(title or '')
+    if _DS_PATTERN.search(title) or _DATOS_PATTERN.search(title):
+        return True
+    return bool(_STANDALONE_PATTERN.search(title)) and any(context in title for context in CONTEXT_WORDS)
 
 def limpiar_html(texto):
     """Quita el HTML de un fragmento de Jooble y conserva los saltos de línea, que separan las listas."""

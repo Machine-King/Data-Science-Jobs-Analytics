@@ -17,6 +17,7 @@ from unittest.mock import patch
 import api_template
 from modulos.jooble_api import api_cliente, base_datos, progreso, vocabulario
 from modulos.jooble_api.api_cliente import KeyPool, NoApiKeysLeft, get_job_data
+from modulos.jooble_api.procesamiento_texto import is_data_science_related
 
 
 def offers(tech, n, **fields):
@@ -203,6 +204,21 @@ class CargaCompletaTests(CargaTestCase):
         api_template.main()
         self.assertEqual(self.relabeled, [])
         self.assertEqual(len(self.saved[0]), 4)
+
+
+class TitulosTests(unittest.TestCase):
+    def test_acepta_las_distintas_formas_de_escribir_un_cargo(self):
+        for title in ["Ingeniero de Datos", "Ingeniero/a de Datos", "INGENIERA / O DE DATOS", "Ingeniero (a) de Datos",
+                      "Ingenier@ Senior de Datos", "INGENIERO/A DATOS SENIOR", "Ingeniero/a de Datos_B",
+                      "Científica de Datos", "Cientifico de Datos", "Analista de Datos", "Analista Sénior de Datos",
+                      "Ingeniero/a Analista Senior de Datos", "Data Engineers",
+                      "ML Ops Engineer", "DataOps Engineer", "Marketing Scientist, Data"]:
+            self.assertTrue(is_data_science_related(title), title)
+
+    def test_descarta_los_cargos_de_otras_areas(self):
+        for title in ["Ingeniero de bases de datos", "Ingeniero/a de Centros de Datos", "Ingeniero civil",
+                      "Delegado/a de información científica", "Analista de sistemas", "", None]:
+            self.assertFalse(is_data_science_related(title), title)
 
 
 class HistoricoTests(unittest.TestCase):
