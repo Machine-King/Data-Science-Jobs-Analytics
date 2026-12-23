@@ -112,7 +112,8 @@ class ArchivoTests(unittest.TestCase):
     ofertas = [(f"Empresa {i}", "Python, Automática") for i in range(5)]
 
     def setUp(self):
-        carpeta = tempfile.TemporaryDirectory()
+        # Windows tarda a veces en soltar los archivos borrados, y entonces no deja borrar la carpeta
+        carpeta = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         self.addCleanup(carpeta.cleanup)
         self.ruta = Path(carpeta.name) / "vocabulario.csv"
         parche = patch.object(vocabulario, "RUTA", self.ruta)

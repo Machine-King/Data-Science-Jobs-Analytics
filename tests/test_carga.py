@@ -67,7 +67,8 @@ class CargaTestCase(unittest.TestCase):
     def setUp(self):
         logging.disable(logging.CRITICAL)
         self.addCleanup(logging.disable, logging.NOTSET)
-        tmp = tempfile.TemporaryDirectory()
+        # Windows tarda a veces en soltar los archivos borrados, y entonces no deja borrar la carpeta
+        tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         self.addCleanup(tmp.cleanup)
         self.progress_file = Path(tmp.name) / "carga_parcial.jsonl"
         self.replace(progreso, "PROGRESS_FILE", self.progress_file)
