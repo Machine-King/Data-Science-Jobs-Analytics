@@ -54,9 +54,10 @@ class BuscadorTests(unittest.TestCase):
                "selected_city": "Todas las ciudades", "min_techs": 1, "salary_option": "Todos"}
 
     def test_busca_en_titulos_y_descripciones(self):
-        job = {"title": "Data Engineer", "description": "Usamos Py<b>Spark</b>", "technologies": ["PySpark"]}
-        for text, found in [("engineer", [job]), ("pyspark", [job]), ("cobol, usamos", [job]), ("cobol", []),
-                            ("cobol, ", []), (" , ", [job])]:
+        job = {"title": "Data Engineer", "description": "Analisis y visualización con Py<b>Spark</b>",
+               "technologies": ["PySpark"]}
+        for text, found in [("engineer", [job]), ("pyspark", [job]), ("cobol, pyspark", [job]), ("cobol", []),
+                            ("cobol, ", []), (" , ", [job]), ("visualizacion", [job]), ("ANÁLISIS", [job])]:
             self.assertEqual(apply_filters([job], {**self.FILTERS, "search_text": text}), found, text)
 
     def test_filtra_por_salario(self):

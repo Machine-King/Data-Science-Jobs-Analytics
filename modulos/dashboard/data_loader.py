@@ -11,6 +11,7 @@ from dotenv import load_dotenv
 from sqlalchemy import create_engine, text
 from sqlalchemy.exc import SQLAlchemyError
 
+from modulos.jooble_api.procesamiento_texto import sin_tildes
 from modulos.jooble_api.ubicaciones import COMUNIDADES_AUTONOMAS
 
 load_dotenv()
@@ -52,7 +53,7 @@ def separar_ubicacion(loc):
 
 def texto_buscable(job):
     """
-    Junta el título y la descripción de una oferta, en minúsculas, para buscar en ellos.
+    Junta el título y la descripción de una oferta, en minúsculas y sin tildes, para buscar en ellos.
     
     Parameters:
         job (dict): Oferta de trabajo.
@@ -60,12 +61,12 @@ def texto_buscable(job):
     Returns:
         str: Texto sin las etiquetas <b> de Jooble, que a veces parten palabras (Py<b>Spark</b>).
     """
-    return re.sub(r'</?b>', '', f"{job.get('title', '')} {job.get('description', '')}").lower()
+    return sin_tildes(re.sub(r'</?b>', '', f"{job.get('title', '')} {job.get('description', '')}"))
 
 
 def filtrar_por_texto(jobs, search_text):
     """
-    Busca en los títulos y descripciones de las ofertas.
+    Busca en los títulos y descripciones de las ofertas, sin distinguir mayúsculas ni tildes.
     
     Parameters:
         jobs (list): Lista de trabajos.
@@ -74,7 +75,7 @@ def filtrar_por_texto(jobs, search_text):
     Returns:
         list: Trabajos que contienen algún término, o todos si no se busca ninguno.
     """
-    terms = [term.strip().lower() for term in search_text.split(',') if term.strip()]
+    terms = [term.strip() for term in sin_tildes(search_text).split(',') if term.strip()]
 
     def match(job):
         text = texto_buscable(job)

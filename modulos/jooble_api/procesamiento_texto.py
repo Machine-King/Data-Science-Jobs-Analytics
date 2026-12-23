@@ -27,10 +27,13 @@ CONTEXT_WORDS = frozenset([
     'data', 'machine', 'artificial', 'business', 'research', 'quantitative', 'analytics'
 ])
 
+def sin_tildes(texto):
+    """Pasa a minúsculas y quita las tildes, para comparar textos: 'Análisis' -> 'analisis'"""
+    return re.sub(r'[\u0300-\u036f]', '', unicodedata.normalize('NFD', texto.lower()))
+
 def _normalizar(titulo):
     """Unifica cómo se escriben los títulos: 'CIENTÍFICO / A  DE DATOS_B' -> 'cientifico/a de datos b'"""
-    sin_tildes = re.sub(r'[\u0300-\u036f]', '', unicodedata.normalize('NFD', titulo.lower()))
-    return re.sub(r' ?/ ?', '/', re.sub(r'[\s_]+', ' ', sin_tildes))
+    return re.sub(r' ?/ ?', '/', re.sub(r'[\s_]+', ' ', sin_tildes(titulo)))
 
 def _patron(keywords):
     """Busca cualquiera de las palabras clave, también en plural."""
