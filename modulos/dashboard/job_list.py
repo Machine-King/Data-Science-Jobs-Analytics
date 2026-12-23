@@ -25,7 +25,7 @@ def render_job_filters(all_jobs_unified, all_technologies):
         dict: Estado de todos los filtros aplicados.
     """
     st.header("Ofertas de Trabajo Encontradas")
-    st.subheader("Filtros de Busqueda")
+    st.subheader("Filtros de Búsqueda")
 
     version = st.session_state.setdefault('filters_version', 0)
 
@@ -46,7 +46,7 @@ def render_job_filters(all_jobs_unified, all_technologies):
         )
 
     search_text = st.text_input(
-        "Buscar en titulos y descripciones:",
+        "Buscar en títulos y descripciones:",
         placeholder="Ej: machine learning, senior, remote...",
         key=f"search_{version}",
         help="Busca texto específico en títulos y descripciones de ofertas."
@@ -170,7 +170,7 @@ def render_filter_stats(filtered_jobs, all_jobs_unified, filters):
             loc_text += f" > {filters['selected_city']}"
         active.append(f"Ubicación: {loc_text}")
     if filters['min_techs'] > 1:
-        active.append(f"Min. tecnologías: {filters['min_techs']}")
+        active.append(f"Mín. tecnologías: {filters['min_techs']}")
     if filters['salary_option'] != "Todos":
         active.append(f"Salario: {filters['salary_option']}")
 
@@ -185,7 +185,7 @@ def render_location_stats(filtered_jobs, selected_region):
     if not filtered_jobs:
         return
 
-    st.subheader("Distribucion por Ubicaciones")
+    st.subheader("Distribución por Ubicaciones")
 
     locations = [separar_ubicacion(job['location']) for job in filtered_jobs]
     region_counts = Counter(region for _, region in locations)
@@ -232,14 +232,14 @@ def render_job_cards(filtered_jobs, selected_techs):
             col1, col2 = st.columns(2)
 
             with col1:
-                st.write(f"**Ubicacion:** {job['location'].split(',')[0].strip()}")
+                st.write(f"**Ubicación:** {job['location'].split(',')[0].strip()}")
 
                 salary_display = job.get('salary') if job.get('salary') not in [None, 'N/A', ''] else "No especificado"
                 st.write(f"**Salario:** {salary_display}")
                 st.write(f"**Publicado:** {job.get('created', '').split('T')[0]}")
 
             with col2:
-                st.write("**Tecnologias requeridas:**")
+                st.write("**Tecnologías requeridas:**")
                 tech_tags = [
                     f'<span class="tech-tag tech-tag-match">{t}</span>' if t in selected_techs else f'<span class="tech-tag">{t}</span>'
                     for t in job.get('technologies', [])

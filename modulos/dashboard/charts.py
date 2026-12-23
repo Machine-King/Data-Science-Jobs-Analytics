@@ -25,17 +25,17 @@ def resolve_chart_data(tech_filter, current_jobs, charts_search_text):
     st.header("Visualizaciones")
 
     chart_data_toggle = st.radio(
-        "Selecciona fuente de datos para las graficas:",
-        ["Datos de ofertas de esta semana (Actuales)", "Historico (A partir del 07/09/2025)"],
+        "Selecciona fuente de datos para las gráficas:",
+        ["Datos de ofertas de esta semana (Actuales)", "Histórico (A partir del 07/09/2025)"],
         index=0,
         help="'Actual': solo las ofertas actuales. 'Histórico': todos los registros históricos.",
         horizontal=True
     )
 
-    historical = chart_data_toggle == "Historico (A partir del 07/09/2025)"
+    historical = chart_data_toggle == "Histórico (A partir del 07/09/2025)"
     if historical:
         st.info("""
-        **Historico**: Muestra el total de ofertas historicas almacenadas para cada tecnologia.
+        **Histórico**: Muestra el total de ofertas históricas almacenadas para cada tecnología.
         Representa la demanda acumulada a lo largo del tiempo.
         """)
         jobs = load_jooble_data('jobs_jooble_history')['unified_jobs']
@@ -63,7 +63,7 @@ def resolve_chart_data(tech_filter, current_jobs, charts_search_text):
 
 def _render_weekly_evolution(jobs_for_charts_hist, tech_counts_hist):
     """Renderiza la gráfica de evolución semanal de las top 10 tecnologías."""
-    st.subheader("Evolucion semanal de las Top 10 tecnologias")
+    st.subheader("Evolución semanal de las Top 10 tecnologías")
     top_10_hist = [tech for tech, _ in Counter(tech_counts_hist).most_common(10)]
     df_hist = pd.DataFrame(jobs_for_charts_hist)
 
@@ -99,7 +99,7 @@ def _render_weekly_evolution(jobs_for_charts_hist, tech_counts_hist):
                 x=weekly_pivot.index,
                 y=weekly_pivot.columns,
                 labels={'value': 'Num Ofertas', 'week': 'Semana'},
-                title="Evolucion semanal de las Top 10 tecnologias historicas"
+                title="Evolución semanal de las Top 10 tecnologías históricas"
             )
             fig_line.update_layout(
                 xaxis_title="Semana", yaxis_title="Num Ofertas",
@@ -132,7 +132,7 @@ def render_chart_tabs(chart_data_counts, chart_data_source):
 
 def _render_ranking_tab(chart_data_counts, chart_data_source):
     """Renderiza la pestaña de ranking."""
-    st.subheader("Ranking de Tecnologias Mas Demandadas")
+    st.subheader("Ranking de Tecnologías Más Demandadas")
 
     if chart_data_counts:
         sorted_data = dict(sorted(chart_data_counts.items(), key=lambda x: x[1], reverse=True))
@@ -150,17 +150,17 @@ def _render_ranking_tab(chart_data_counts, chart_data_source):
             yaxis={'categoryorder': 'total ascending'},
             showlegend=False,
             height=max(600, len(top_20) * 30),
-            xaxis_title="Numero de Ofertas", yaxis_title="Tecnologias"
+            xaxis_title="Número de Ofertas", yaxis_title="Tecnologías"
         )
         fig_bar.update_traces(texttemplate='%{text}', textposition='outside')
         st.plotly_chart(fig_bar, width='stretch')
     else:
-        st.warning("No hay datos de tecnologias disponibles para mostrar.")
+        st.warning("No hay datos de tecnologías disponibles para mostrar.")
 
 
 def _render_table_tab(chart_data_counts, chart_data_source):
     """Renderiza la pestaña de tabla detallada."""
-    st.subheader("Tabla Detallada de Tecnologias")
+    st.subheader("Tabla Detallada de Tecnologías")
 
     if chart_data_counts:
         sorted_data = dict(sorted(chart_data_counts.items(), key=lambda x: x[1], reverse=True))
@@ -168,7 +168,7 @@ def _render_table_tab(chart_data_counts, chart_data_source):
 
         df = pd.DataFrame([
             {
-                "Posicion": i + 1, "Tecnologia": tech, "Ofertas": count,
+                "Posición": i + 1, "Tecnología": tech, "Ofertas": count,
                 "Porcentaje": f"{(count / total * 100 if total else 0):.1f}%"
             }
             for i, (tech, count) in enumerate(sorted_data.items())
@@ -178,18 +178,18 @@ def _render_table_tab(chart_data_counts, chart_data_source):
         st.dataframe(
             df, width='stretch', height=400,
             column_config={
-                "Posicion": st.column_config.NumberColumn("Posicion", format="%d"),
+                "Posición": st.column_config.NumberColumn("Posición", format="%d"),
                 "Ofertas": st.column_config.NumberColumn("Ofertas", format="%d"),
                 "Porcentaje": st.column_config.TextColumn("Porcentaje")
             }
         )
     else:
-        st.warning("No hay datos de tecnologias disponibles para mostrar.")
+        st.warning("No hay datos de tecnologías disponibles para mostrar.")
 
 
 def _render_comparison_tab(chart_data_counts, chart_data_source):
     """Renderiza la pestaña de comparativas."""
-    st.subheader("Analisis Comparativo")
+    st.subheader("Análisis Comparativo")
 
     if chart_data_counts and len(chart_data_counts) >= 2:
         sorted_data = dict(sorted(chart_data_counts.items(), key=lambda x: x[1], reverse=True))
@@ -204,7 +204,7 @@ def _render_comparison_tab(chart_data_counts, chart_data_source):
                 color_continuous_scale="plasma"
             )
             fig_compare.update_layout(
-                xaxis_title="Tecnologias", yaxis_title="Numero de Ofertas", showlegend=False
+                xaxis_title="Tecnologías", yaxis_title="Número de Ofertas", showlegend=False
             )
             st.plotly_chart(fig_compare, width='stretch')
 
@@ -221,4 +221,4 @@ def _render_comparison_tab(chart_data_counts, chart_data_source):
                 )
                 st.plotly_chart(fig_radar, width='stretch')
     else:
-        st.info("Se necesitan al menos 2 tecnologias para mostrar comparativas.")
+        st.info("Se necesitan al menos 2 tecnologías para mostrar comparativas.")

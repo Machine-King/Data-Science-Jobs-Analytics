@@ -299,16 +299,16 @@ def render_header(metadata):
         metadata (dict): Diccionario con metadatos del análisis.
     """
     st.warning("""
-    **⚠️ Aviso importante:** Debido a limitaciones de la API de Jooble, hay trabajos en los que no se han extraido correctamente todas las tecnologias. Por ello, para las graficas solo se tendran en cuenta las ofertas que tengan mas de 4 tecnologias detectadas. Todos los empleos encontrados estaran disponibles en el buscador, pero por defecto se mostraran solo aquellos con 4 o mas tecnologias.
+    **⚠️ Aviso importante:** Debido a limitaciones de la API de Jooble, hay trabajos en los que no se han extraído correctamente todas las tecnologías. Por ello, para las gráficas solo se tendrán en cuenta las ofertas que tengan más de 4 tecnologías detectadas. Todos los empleos encontrados estarán disponibles en el buscador, pero por defecto se mostrarán solo aquellos con 4 o más tecnologías.
     """)
 
     st.markdown('<div style="display: flex; align-items: center; justify-content: center; gap: 10px;"><span class="main-icon">📊</span><h1 class="main-header" style="margin-bottom:0px;">Data Science Jobs Analytics - Jooble</h1></div>', unsafe_allow_html=True)
-    st.markdown('<p class="sub-header">Analisis de la demanda de tecnologias en <strong>Data Science</strong> - Datos de Jooble API</p>', unsafe_allow_html=True)
+    st.markdown('<p class="sub-header">Análisis de la demanda de tecnologías en <strong>Data Science</strong> - Datos de Jooble API</p>', unsafe_allow_html=True)
 
     st.markdown(f"""
     <div class="week-banner">
-    <strong>{metadata['week_range']}</strong> | Analisis realizado el <strong>{metadata['analysis_date']}</strong> | 
+    <strong>{metadata['week_range']}</strong> | Análisis realizado el <strong>{metadata['analysis_date']}</strong> | 
     Fuente: <strong>{metadata['source']}</strong> | 
-    <strong>{metadata['total_jobs']}</strong> ofertas unicas de <strong>{metadata['total_technologies']}</strong> tecnologias
+    <strong>{metadata['total_jobs']}</strong> ofertas únicas de <strong>{metadata['total_technologies']}</strong> tecnologías
     </div>
     """, unsafe_allow_html=True)

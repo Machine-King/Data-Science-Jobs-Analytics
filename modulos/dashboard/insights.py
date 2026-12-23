@@ -34,14 +34,14 @@ def _render_tech_combinations(all_jobs_unified):
     st.markdown("(A partir de 5 ocurrencias)")
 
     min_combo_size = st.selectbox(
-        "Numero minimo de tecnologias en la combinacion:",
+        "Número mínimo de tecnologías en la combinación:",
         [2, 3, 4, 5, 6, 7, 8, 9, 10], index=0,
-        help="Selecciona el numero minimo de tecnologias por combinacion"
+        help="Selecciona el número mínimo de tecnologías por combinación"
     )
     max_combo_size = st.selectbox(
-        "Numero maximo de tecnologias en la combinacion:",
-        ["Sin limite", 2, 3, 4, 5, 6, 7, 8, 9, 10], index=0,
-        help="Selecciona el numero maximo de tecnologias por combinacion"
+        "Número máximo de tecnologías en la combinación:",
+        ["Sin límite", 2, 3, 4, 5, 6, 7, 8, 9, 10], index=0,
+        help="Selecciona el número máximo de tecnologías por combinación"
     )
 
     try:
@@ -49,7 +49,7 @@ def _render_tech_combinations(all_jobs_unified):
         engine = create_engine(_sqlalchemy_url)
 
         with engine.connect() as conn:
-            limit_clause = "" if max_combo_size == "Sin limite" else "AND num_tech <= :max_size"
+            limit_clause = "" if max_combo_size == "Sin límite" else "AND num_tech <= :max_size"
             query = text(f"""
                 SELECT technologies, occurrences, num_tech 
                 FROM occurrences_tech 
@@ -58,39 +58,39 @@ def _render_tech_combinations(all_jobs_unified):
                 LIMIT 15
             """)
             params = {"min_size": min_combo_size}
-            if max_combo_size != "Sin limite":
+            if max_combo_size != "Sin límite":
                 params["max_size"] = max_combo_size
                 
             tech_combos_df = pd.read_sql_query(query, conn, params=params)
         engine.dispose()
 
         if not tech_combos_df.empty:
-            tech_combos_df['Combinacion'] = tech_combos_df['technologies'].apply(
+            tech_combos_df['Combinación'] = tech_combos_df['technologies'].apply(
                 lambda x: " + ".join(x) if isinstance(x, list) else str(x)
             )
             tech_combos_df['Frecuencia'] = tech_combos_df['occurrences']
 
             st.dataframe(
-                tech_combos_df[['Combinacion', 'Frecuencia']],
+                tech_combos_df[['Combinación', 'Frecuencia']],
                 width='stretch',
                 column_config={"Frecuencia": st.column_config.NumberColumn("Frecuencia", format="%d")}
             )
 
             max_freq = tech_combos_df['Frecuencia'].max()
             if max_freq > len(all_jobs_unified):
-                st.warning(f"Frecuencia maxima ({max_freq}) excede el numero total de trabajos ({len(all_jobs_unified)})")
+                st.warning(f"Frecuencia máxima ({max_freq}) excede el número total de trabajos ({len(all_jobs_unified)})")
         else:
             st.info("No se encontraron combinaciones que cumplan los criterios.")
 
     except Exception as e:
         st.error(f"Error al cargar combinaciones: {e}")
-        st.info("Usando calculo local como alternativa...")
+        st.info("Usando cálculo local como alternativa...")
 
         tech_combinations = [tuple(sorted(j['technologies'])) for j in all_jobs_unified if len(j.get('technologies', [])) > 1]
 
         if tech_combinations:
             combo_df = pd.DataFrame([
-                {"Combinacion": " + ".join(combo), "Frecuencia": freq}
+                {"Combinación": " + ".join(combo), "Frecuencia": freq}
                 for combo, freq in Counter(tech_combinations).most_common(10)
             ])
             st.dataframe(combo_df, width='stretch')
@@ -100,7 +100,7 @@ def _render_tech_combinations(all_jobs_unified):
 
 def _render_top_companies(all_jobs_unified):
     """Renderiza las empresas más activas."""
-    st.subheader("Empresas Mas Activas")
+    st.subheader("Empresas Más Activas")
 
     company_counts = Counter(job['company'] for job in all_jobs_unified if job.get('company', 'N/A') != 'N/A')
 
@@ -121,6 +121,6 @@ def render_footer(metadata):
         <p><strong>Datos obtenidos de:</strong> <a href="https://jooble.org/api/about" target="_blank">Jooble Jobs API</a></p>
         <p><strong>Desarrollado con:</strong> Streamlit + Supabase</p>
         <p><strong>Última actualización:</strong> {metadata['analysis_date']} | <strong>Periodo analizado:</strong> {metadata['week_range']}</p>
-        <p><strong>Creador:</strong> Carlos Luis Rodriguez Brito</p>
+        <p><strong>Creador:</strong> Carlos Luis Rodríguez Brito</p>
     </div>
     """, unsafe_allow_html=True)

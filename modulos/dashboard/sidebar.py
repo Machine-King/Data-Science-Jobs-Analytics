@@ -16,28 +16,28 @@ def render_sidebar(data, technology_options):
         tuple: (tech_filter, charts_search_text). tech_filter es la función que, a partir de un Counter
             de tecnologías, devuelve los conteos de las que hay que mostrar.
     """
-    st.sidebar.header("Filtros y Configuracion")
+    st.sidebar.header("Filtros y Configuración")
 
     # --- Filtrado de Tecnologías ---
-    st.sidebar.subheader("Filtrado de Tecnologias")
+    st.sidebar.subheader("Filtrado de Tecnologías")
 
     filter_type = st.sidebar.radio(
         "Tipo de filtro:",
-        ["Mostrar todas", "Seleccionar especificas", "Excluir especificas", "Top N tecnologias"],
-        help="Elige como filtrar las tecnologias para las graficas y analisis"
+        ["Mostrar todas", "Seleccionar específicas", "Excluir específicas", "Top N tecnologías"],
+        help="Elige cómo filtrar las tecnologías para las gráficas y análisis"
     )
 
-    if filter_type == "Seleccionar especificas":
+    if filter_type == "Seleccionar específicas":
         selected_techs = st.sidebar.multiselect(
             "Tecnologías a mostrar:", technology_options,
             default=data['all_technologies'][:15],
-            help="Solo las tecnologias seleccionadas apareceran en graficas y analisis."
+            help="Solo las tecnologías seleccionadas aparecerán en gráficas y análisis."
         )
         tech_filter = lambda counts: {tech: counts[tech] for tech in selected_techs or counts}
-    elif filter_type == "Excluir especificas":
+    elif filter_type == "Excluir específicas":
         excluded_techs = st.sidebar.multiselect("Tecnologías a excluir:", technology_options)
         tech_filter = lambda counts: {tech: count for tech, count in counts.items() if tech not in excluded_techs}
-    elif filter_type == "Top N tecnologias":
+    elif filter_type == "Top N tecnologías":
         top_n = st.sidebar.slider("Mostrar top N tecnologías:", 5, len(technology_options), min(20, len(technology_options)))
         tech_filter = lambda counts: dict(counts.most_common(top_n))
     else:
@@ -47,9 +47,9 @@ def render_sidebar(data, technology_options):
     st.sidebar.subheader("Filtros Adicionales")
 
     charts_search_text = st.sidebar.text_input(
-        "Filtrar graficas por contenido:",
+        "Filtrar gráficas por contenido:",
         placeholder="Ej: machine learning, senior, remote...",
-        help="Filtra las tecnologias de las graficas basandose en ofertas que contengan este texto."
+        help="Filtra las tecnologías de las gráficas basándose en ofertas que contengan este texto."
     )
 
     # --- Estadísticas del Dataset ---
@@ -63,7 +63,7 @@ def _render_sidebar_stats(data, all_technologies, all_jobs_unified):
     from collections import Counter
 
     st.sidebar.markdown("---")
-    st.sidebar.header("Estadisticas del Dataset")
+    st.sidebar.header("Estadísticas del Dataset")
 
     st.sidebar.metric("Total Ofertas Únicas", len(all_jobs_unified))
     st.sidebar.metric("Tecnologías Disponibles", len(all_technologies))

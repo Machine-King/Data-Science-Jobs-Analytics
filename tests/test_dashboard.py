@@ -165,15 +165,15 @@ class GraficasTests(unittest.TestCase):
         apply = lambda: app.session_state.tech_filter(counts)
         self.assertEqual(apply(), counts)
 
-        app.sidebar.radio[0].set_value("Seleccionar especificas").run()
+        app.sidebar.radio[0].set_value("Seleccionar específicas").run()
         app.sidebar.multiselect[0].set_value(["Matlab", "Python"]).run()
         self.assertEqual(apply(), {"Matlab": 8, "Python": 0})
 
-        app.sidebar.radio[0].set_value("Excluir especificas").run()
+        app.sidebar.radio[0].set_value("Excluir específicas").run()
         app.sidebar.multiselect[0].set_value(["Matlab"]).run()
         self.assertEqual(apply(), {"SQL": 9, "C": 7, "Go": 6, "Java": 5, "R": 4})
 
-        app.sidebar.radio[0].set_value("Top N tecnologias").run()
+        app.sidebar.radio[0].set_value("Top N tecnologías").run()
         app.sidebar.slider[0].set_value(5).run()
         self.assertEqual(apply(), {"SQL": 9, "Matlab": 8, "C": 7, "Go": 6, "Java": 5})
 

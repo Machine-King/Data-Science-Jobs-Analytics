@@ -14,7 +14,7 @@ def render_metrics(data, all_jobs_unified, multi_tech_jobs, jobs_with_salary):
         multi_tech_jobs (list): Trabajos con múltiples tecnologías.
         jobs_with_salary (list): Trabajos con salario especificado.
     """
-    st.header("Metricas Principales")
+    st.header("Métricas Principales")
     col1, col2, col3, col4 = st.columns(4)
 
     with col1:
