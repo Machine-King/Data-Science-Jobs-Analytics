@@ -149,10 +149,12 @@ def _render_ranking_tab(chart_data_counts, chart_data_source):
         fig_bar.update_layout(
             yaxis={'categoryorder': 'total ascending'},
             showlegend=False,
+            coloraxis_showscale=False,  # Cada barra ya lleva su cifra
+            margin_r=40,  # Sitio para la cifra de la barra más larga, que en el móvil salía cortada
             height=max(600, len(top_20) * 30),
             xaxis_title="Número de Ofertas", yaxis_title="Tecnologías"
         )
-        fig_bar.update_traces(texttemplate='%{text}', textposition='outside')
+        fig_bar.update_traces(texttemplate='%{text}', textposition='outside', cliponaxis=False)
         st.plotly_chart(fig_bar, width='stretch')
     else:
         st.warning("No hay datos de tecnologías disponibles para mostrar.")
